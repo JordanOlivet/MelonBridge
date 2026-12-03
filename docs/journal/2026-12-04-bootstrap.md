@@ -26,6 +26,10 @@
 - Clean (Windows, SDK 10.0.404): `check: 6 steps passed`; the build gives `0 Avertissement(s)`, `0 Erreur(s)`.
 - Each step seen failing once, with a fault planted then removed: a 601-line `Big.cs` (`601 lines, over the threshold of 600`), a second `003-*.md` (`number 3 is used by ...`), a second `R-2` in the roadmap (`R-2 is used on lines 8 and 23`), an unused import in a Python file (`F401`), `throw new System.Exception` in a C# file (`error CA2201`), a trailing space in a Python file (`trailing white space on 1 line`). The run with five faults ended `check: 5 of 6 steps failed`, and the white space fault `check: 1 of 6 steps failed: white space`. After removal: `check: 6 steps passed`.
 
+- CI on GitHub (Ubuntu): the first push's run ended `check: 6 steps passed`, run 47230812397. The BepInEx and Samboy feeds restore there without a game.
+- The repository is private, merges by rebase only, deletes merged branches.
+
 ## Not verified
 
 - The plugin's load in the game: not launched, the user was installing mods in the game folder at the time.
+- CI does not block a merge yet: that needs a required status check on `main`, which GitHub offers on a private repository only with a paid plan. To set when the plan allows it or the repository goes public.
