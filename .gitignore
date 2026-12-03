@@ -1,0 +1,28 @@
+# .NET build output
+bin/
+obj/
+dist/
+*.user
+*.suo
+.vs/
+.idea/
+.vscode/
+
+# Python tooling
+__pycache__/
+
+# Third-party mods and game files are never committed (ADR-002)
+*.dll
+*.pdb
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Claude Code: only the project skills are shared, so another machine works the same way
+.claude/
+!/.claude/
+/.claude/*
+!/.claude/skills/
+.claude/skills/**/.ledger.jsonl
+.claude/skills/**/.sidecar.json

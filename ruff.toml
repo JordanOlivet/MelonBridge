@@ -1,0 +1,3 @@
+# Static analysis of the Python tools (ADR-003): ruff's default rules, run by tools/check.py.
+# Python files only: ruff would also read the code blocks of Markdown files.
+include = ["*.py"]

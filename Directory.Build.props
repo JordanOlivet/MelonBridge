@@ -1,0 +1,14 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <!-- Static analysis (ADR-003): the SDK's .NET analyzers at their recommended level, every warning an error.
+         The level follows the SDK band pinned in global.json, so a new SDK feature band can add rules. -->
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>10.0-recommended</AnalysisLevel>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- net6.0 is out of support, but it is the runtime BepInEx 6 IL2CPP hosts (ADR-002). -->
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+  </PropertyGroup>
+</Project>

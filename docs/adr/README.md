@@ -1,0 +1,14 @@
+# Architecture Decision Records
+
+One file per structuring decision, `NNN-title.md`. This index has one line per decision. Decisions are **binding**. A decision file is never rewritten: a new decision amends or supersedes it, and this index marks the old one.
+
+- **Status** here says whether a decision still holds: `active`, or `superseded by NNN`. "amended by" names the later decisions that change a part of it: read them with it.
+- The status line inside a file is the one it was written with.
+- A file is one line per paragraph and per list item, with no hard wrap.
+- To add a decision: take the next free number on your branch, write the file, add its line here, and mark the decisions it amends or supersedes. The check fails when two files share a number; the branch merged second renumbers its own at the rebase.
+
+| ADR | Decision | Date | Status |
+|-----|----------|------|--------|
+| [001](001-melonloader-api-compatibility-layer.md) | Run MelonLoader mods through our own MelonLoader API layer on BepInEx | 2026-12-04 | active |
+| [002](002-platform-and-build.md) | C# on net6.0, BepInEx 6 be.788 from NuGet, no game or mod files in the repository | 2026-12-04 | active |
+| [003](003-check-and-static-analysis.md) | The check: one Python script, .NET analyzers as errors, ruff | 2026-12-04 | active |

@@ -1,0 +1,2 @@
+# Files over 600 lines, with their size. A listed file never grows and this
+# list only shrinks: `ratchet sizes --update` lowers and removes entries, nothing raises one.
