@@ -10,7 +10,9 @@ internal static class SceneCallbacks
 {
     public static void Apply(Harmony harmony, ManualLogSource log)
     {
-        var sceneManager = AccessTools.TypeByName("UnityEngine.SceneManagement.SceneManager");
+        // By its assembly-qualified name: AccessTools.TypeByName would scan every assembly, and HarmonyX warns
+        // about the interop types it cannot load on the way.
+        var sceneManager = Type.GetType("UnityEngine.SceneManagement.SceneManager, UnityEngine.CoreModule");
         if (sceneManager == null)
         {
             log.LogError("UnityEngine.SceneManagement.SceneManager not found: the mods get no scene callback");

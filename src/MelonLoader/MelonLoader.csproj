@@ -7,8 +7,13 @@
     <RootNamespace>MelonLoader</RootNamespace>
     <Version>0.7.3</Version>
     <!-- The API keeps MelonLoader's names and signatures, which the analyzers' naming and design rules would change. -->
-    <NoWarn>$(NoWarn);CA1707;CA1716;CA1711;CA1019;CA1000</NoWarn>
+    <NoWarn>$(NoWarn);CA1707;CA1716;CA1711;CA1019;CA1000;CA1051;CA1002;CA1003;CA1030;CA1708</NoWarn>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- MelonLoader's TOML library, for the same preferences file format (ADR-009); deployed with the plugin. -->
+    <PackageReference Include="Samboy063.Tomlet" Version="6.2.0" />
+  </ItemGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="MelonBridge.Core" />

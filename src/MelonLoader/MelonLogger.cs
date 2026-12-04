@@ -54,6 +54,9 @@ public static class MelonLogger
         Notify(ErrorCallbackHandler, handler => handler(section, text), nameof(ErrorCallbackHandler));
     }
 
+    /// A failure of the bridge's own work for a mod (a subscriber that threw, a file that did not load).
+    internal static void ReportFailure(string text) => ConnectedSink.Error(null, text);
+
     private static void Write(Action<ILogSink> write) => write(ConnectedSink);
 
     private static ILogSink ConnectedSink => Sink ?? throw new InvalidOperationException("MelonLogger was used before MelonBridge connected it to a log.");
