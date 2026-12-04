@@ -10,6 +10,10 @@
   <ItemGroup>
     <!-- Compile-time only: the game's BepInEx install provides these assemblies at run time (ADR-002). -->
     <PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.788" IncludeAssets="compile" PrivateAssets="all" />
+    <ProjectReference Include="../MelonBridge.Core/MelonBridge.Core.csproj" />
+    <ProjectReference Include="../MelonLoader/MelonLoader.csproj" />
+    <!-- Signatures of the Unity members the plugin uses; never copied: the game's interop answers to this name (ADR-007). -->
+    <ProjectReference Include="../../stubs/UnityEngine.CoreModule/UnityEngine.CoreModule.csproj" Private="false" />
   </ItemGroup>
 
 </Project>

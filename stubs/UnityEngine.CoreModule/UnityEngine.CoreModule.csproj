@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Compile-time stand-in for BepInEx's interop assembly of the same name (ADR-007): signatures only,
+         never deployed; in the game the real interop assembly answers to this name. -->
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>UnityEngine.CoreModule</AssemblyName>
+    <RootNamespace>UnityEngine</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <!-- Unity's names, which the analyzers' naming rules would change. -->
+    <NoWarn>$(NoWarn);CA1707;CA1716;CA1052;CA1815;CA1711;CA1812;CA1720</NoWarn>
+  </PropertyGroup>
+
+</Project>
