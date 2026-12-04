@@ -19,7 +19,7 @@ dotnet test MelonBridge.slnx -c Release --filter Category=Benchmark --logger "co
 uv run tools/mod_inventory.py <Mods folder>   # the MelonLoader API the mods reference, from their metadata (docs/mod-inventory.md)
 ```
 
-Run: copy `MelonBridge.dll`, `MelonBridge.Core.dll` and `MelonLoader.dll` (never the stub `UnityEngine.CoreModule.dll`, never `Mono.Cecil.dll`) to `<game>/BepInEx/plugins/MelonBridge/`, put the MelonLoader mods in `<game>/Mods`, turn MelonLoader off (`disable = true` in `<game>/UserData/Loader.cfg`) and launch the game; `<game>/BepInEx/LogOutput.log` shows `MelonBridge 0.1.0 loaded`, then a line per mod file and `N mod(s) loaded`. Over the Hill is `C:\Program Files (x86)\Steam\steamapps\common\over the hill`.
+Run: copy `MelonBridge.dll`, `MelonBridge.Core.dll`, `MelonLoader.dll` and `Tomlet.dll` (from `~/.nuget/packages/samboy063.tomlet/6.2.0/lib/net6.0/`; never the stub `UnityEngine.CoreModule.dll`, never `Mono.Cecil.dll`, which BepInEx has) to `<game>/BepInEx/plugins/MelonBridge/`, put the MelonLoader mods in `<game>/Mods`, turn MelonLoader off (`disable = true` in `<game>/UserData/Loader.cfg`) and launch the game; `<game>/BepInEx/LogOutput.log` shows `MelonBridge 0.1.0 loaded`, then a line per mod file and `N mod(s) loaded`. Over the Hill is `C:\Program Files (x86)\Steam\steamapps\common\over the hill`.
 
 ## Test levels
 
@@ -37,8 +37,8 @@ The per-frame dispatch of the mods' callbacks (`MelonDispatcher.Update`, `LateUp
 
 Three assemblies (ADR-006):
 
-- `src/MelonLoader`: the API the mods call, assembly `MelonLoader` 0.7.3.0. Only what an inventoried mod uses (`docs/mod-inventory.md`). `MelonLogger` writes to an internal sink (ADR-008).
-- `src/MelonBridge.Core`: the loader, without BepInEx or Unity: `InteropNameRewriter` (ADR-005), `ReferenceChecker`, `ModLoader` (check, load, filter by `MelonGame`, skip duplicates, create; a failing file is skipped), `MelonDispatcher` (callbacks; a failing one is reported through the melon's logger), `InteropDirectoryCatalog` (BepInEx's interop folder), `MelonLogging` (connects the logger's sink, one log source per section).
+- `src/MelonLoader`: the API the mods call, assembly `MelonLoader` 0.7.3.0. Only what an inventoried mod uses (`docs/mod-inventory.md`). `MelonLogger` writes to an internal sink (ADR-008); `MelonPreferences` reads and writes TOML through Tomlet (ADR-009).
+- `src/MelonBridge.Core`: the loader, without BepInEx or Unity: `InteropNameRewriter` (ADR-005), `ReferenceChecker`, `ModLoader` (check, load, filter by `MelonGame`, skip duplicates, create; a failing file is skipped), `MelonDispatcher` (callbacks; a failing one is reported through the melon's logger), `InteropDirectoryCatalog` (BepInEx's interop folder), `MelonLogging` (connects the logger's sink, one log source per section), `Preferences` (opens `UserData/MelonPreferences.cfg`, saves it).
 - `src/MelonBridge`: the BepInEx plugin: `Plugin` reads `<game>/Mods` and runs the core; `UnityCallbacks`, a `MonoBehaviour` injected into IL2CPP, forwards Start, Update, LateUpdate, OnGUI and OnApplicationQuit; `SceneCallbacks` patches `SceneManager.Internal_SceneLoaded` and `Internal_SceneUnloaded`.
 - `stubs/UnityEngine.CoreModule`: compile-time signatures of the Unity members the plugin uses, never deployed (ADR-007).
 - `tests/MelonBridge.Tests` (net10.0) and `tests/MelonBridge.TestMod`, the fixture mod.
@@ -54,5 +54,6 @@ Three assemblies (ADR-006):
 - `net6.0` is out of support: the SDK's warning is turned off (`CheckEolTargetFramework`), or it would fail the build.
 - Never commit a game file, an interop assembly or a third-party mod (ADR-002): `.gitignore` refuses every `*.dll`. Never commit decompiled code of a mod (ADR-001).
 - MelonLoader and BepInEx name the interop assemblies differently (`Il2CppFMODUnity` against `FMODUnity`, `Il2Cpp.X` against `X`): the loader rewrites each mod's references when it loads it (ADR-005).
+- An end-to-end run with mods that load writes the user's `<game>/UserData/MelonPreferences.cfg` at quit, and ModConfigurator creates `UserData/ModConfigurator.cfg`: back `UserData` up before the run and restore it after, unless the user asked to keep the result.
 - A Unity member the plugin needs goes into `stubs/UnityEngine.CoreModule` with the exact signature of `BepInEx/interop/UnityEngine.CoreModule.dll` (ADR-007); a mismatch shows only in the game, as a `MissingMethodException`.
 - The tests' registration lists and the logger's sink and events are static (`MelonMod.RegisteredMelons`, `MelonLogger`): the test assembly runs without parallelization, and a test that subscribes to a logger event unsubscribes in a `finally`.
