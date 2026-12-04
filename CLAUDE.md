@@ -48,4 +48,4 @@ The per-frame dispatch of the mods' callbacks (`OnUpdate` and the like), once it
 - Restoring `BepInEx.Unity.IL2CPP` needs the Samboy feed besides the BepInEx feed (a Cpp2IL development build); both are in `nuget.config`.
 - `net6.0` is out of support: the SDK's warning is turned off (`CheckEolTargetFramework`), or it would fail the build.
 - Never commit a game file, an interop assembly or a third-party mod (ADR-002): `.gitignore` refuses every `*.dll`. Never commit decompiled code of a mod (ADR-001).
-- MelonLoader and BepInEx name the interop assemblies differently (`Il2CppFMODUnity` against `FMODUnity`): see R-3.
+- MelonLoader and BepInEx name the interop assemblies differently (`Il2CppFMODUnity` against `FMODUnity`, `Il2Cpp.X` against `X`): the loader rewrites each mod's references when it loads it (ADR-005).
