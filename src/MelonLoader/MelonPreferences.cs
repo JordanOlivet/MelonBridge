@@ -35,8 +35,8 @@ public static class MelonPreferences
     public static MelonPreferences_Entry<T> CreateEntry<T>(string category_identifier, string entry_identifier, T default_value, string? display_name = null, string? description = null, bool is_hidden = false, bool dont_save_default = false, ValueValidator? validator = null) =>
         CreateCategory(category_identifier).CreateEntry(entry_identifier, default_value, display_name, description, is_hidden, dont_save_default, validator);
 
-    /// Every category into its file, then every file to disk. One line per file written, so the log proves the
-    /// save at quit ran; MelonLoader prints "Preferences Saved!" once, even when a file failed. A failed file has
+    /// Every category into its file, then every file to disk. One line per file written, so the log proves each
+    /// save ran; MelonLoader prints "Preferences Saved!" once, even when a file failed. A failed file has
     /// its own line from PreferencesFile.
     public static void Save()
     {

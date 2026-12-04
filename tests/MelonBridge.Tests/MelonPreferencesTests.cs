@@ -225,8 +225,8 @@ public sealed class MelonPreferencesTests : IDisposable
 
         MelonPreferences.Save();
 
-        Assert.Contains(logs.Lines, line => line.Contains($"MelonPreferences Saved to {DefaultFile}", StringComparison.Ordinal));
-        Assert.Contains(logs.Lines, line => line.Contains($"MelonPreferences Saved to {own}", StringComparison.Ordinal));
+        Assert.Single(logs.Lines, line => line.Contains($"MelonPreferences Saved to {DefaultFile}", StringComparison.Ordinal));
+        Assert.Single(logs.Lines, line => line.Contains($"MelonPreferences Saved to {own}", StringComparison.Ordinal));
     }
 
     [Fact]
