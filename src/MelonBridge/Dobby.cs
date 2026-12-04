@@ -11,18 +11,27 @@ internal static unsafe class Dobby
 {
     private static delegate* unmanaged[Cdecl]<IntPtr, IntPtr, IntPtr*, int> hook;
 
-    /// False when the library or its export is missing: NativeHook then refuses to attach, with a log line.
-    public static bool Load(ManualLogSource log)
+    /// When the library or its export is missing, NativeHook refuses to attach, with a log line each time.
+    public static void Load(ManualLogSource log)
     {
         var path = Path.Combine(Paths.BepInExAssemblyDirectory, "dobby.dll");
-        if (!NativeLibrary.TryLoad(path, out var library) || !NativeLibrary.TryGetExport(library, "DobbyHook", out var export))
+        IntPtr library;
+        try
         {
-            log.LogError($"Dobby not found at {path}: the mods' native hooks cannot be attached");
-            return false;
+            library = NativeLibrary.Load(path);
+        }
+        catch (DllNotFoundException error)
+        {
+            log.LogError($"Dobby could not be loaded from {path}, the mods' native hooks cannot be attached: {error.Message}");
+            return;
+        }
+        if (!NativeLibrary.TryGetExport(library, "DobbyHook", out var export))
+        {
+            log.LogError($"{path} has no DobbyHook export: the mods' native hooks cannot be attached");
+            return;
         }
         hook = (delegate* unmanaged[Cdecl]<IntPtr, IntPtr, IntPtr*, int>)export;
         log.LogInfo($"Native hooks through {path}");
-        return true;
     }
 
     /// The trampoline to the original function, or zero when Dobby refuses (it returns non-zero).

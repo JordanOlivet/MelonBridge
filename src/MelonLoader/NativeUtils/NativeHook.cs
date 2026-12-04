@@ -9,7 +9,7 @@ namespace MelonLoader.NativeUtils;
 public class NativeHook<T>
     where T : Delegate
 {
-    // The trampolines' delegates must outlive the hooks: native code calls them.
+    // The trampolines' delegates live as long as the process, as MelonLoader keeps them.
     private static readonly List<Delegate> KeptAlive = new();
 
     private readonly IntPtr target;
@@ -32,8 +32,9 @@ public class NativeHook<T>
 
     public IntPtr TrampolineHandle { get; private set; }
 
-    /// Hooks the target. A second call does nothing. When the backend refuses, the hook stays unhooked and the
-    /// failure is logged: MelonLoader marks it hooked anyway, the bridge lets the mod see IsHooked false.
+    /// Hooks the target. A second call does nothing once hooked. When the backend refuses, the hook stays
+    /// unhooked, the failure is logged and a later call tries again: MelonLoader marks it hooked anyway, the
+    /// bridge lets the mod see IsHooked false.
     public void Attach()
     {
         if (IsHooked)
