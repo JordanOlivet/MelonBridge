@@ -19,6 +19,7 @@ from collections import defaultdict
 from pathlib import Path
 
 import dnfile
+import pefile
 
 # Assemblies whose referenced members the bridge provides, or must match the version of.
 API_ASSEMBLIES = ("MelonLoader", "0Harmony", "Il2CppInterop.Runtime", "Il2CppInterop.Common")
@@ -69,24 +70,33 @@ def compressed_uint(data: bytes, offset: int) -> tuple[int, int]:
     return ((first & 0x1F) << 24) | (data[offset + 1] << 16) | (data[offset + 2] << 8) | data[offset + 3], offset + 4
 
 
-def ser_strings(blob: bytes) -> list[str]:
-    """The leading string (or Type) arguments of a custom attribute blob, read until one is not a string."""
+# struct formats of the fixed-size custom attribute arguments (ECMA-335 II.23.3).
+FIXED_SIZES = {
+    "bool": "<?", "char": "<H", "sbyte": "<b", "byte": "<B", "short": "<h", "ushort": "<H",
+    "int": "<i", "uint": "<I", "long": "<q", "ulong": "<Q", "float": "<f", "double": "<d",
+}
+
+
+def attribute_arguments(blob: bytes, parameter_types: list[str]) -> list[str]:
+    """The fixed arguments of a custom attribute blob, read by its constructor's parameter types."""
     if len(blob) < 2 or struct.unpack_from("<H", blob)[0] != 1:
-        return []
+        raise ValueError("custom attribute blob without its prolog")
     values, offset = [], 2
-    while offset < len(blob):
-        if blob[offset] == 0xFF:
-            values.append("null")
-            offset += 1
-            continue
-        length, start = compressed_uint(blob, offset)
-        if length == 0 or start + length > len(blob):
-            break
-        try:
-            values.append(blob[start:start + length].decode("utf-8"))
-        except UnicodeDecodeError:
-            break
-        offset = start + length
+    for parameter_type in parameter_types:
+        if parameter_type in ("string", "System.Type"):
+            if blob[offset] == 0xFF:
+                values.append("null")
+                offset += 1
+                continue
+            length, start = compressed_uint(blob, offset)
+            values.append(f'"{blob[start:start + length].decode("utf-8")}"')
+            offset = start + length
+        elif parameter_type in FIXED_SIZES:
+            (value,) = struct.unpack_from(FIXED_SIZES[parameter_type], blob, offset)
+            values.append(str(value).lower() if isinstance(value, bool) else str(value))
+            offset += struct.calcsize(FIXED_SIZES[parameter_type])
+        else:
+            raise ValueError(f"unsupported attribute parameter type {parameter_type}")
     return values
 
 
@@ -113,8 +123,8 @@ PRIMITIVES = {
 class SignatureReader:
     """Reads a member signature blob (ECMA-335 II.23.2) into C#-like text, so overloads tell apart."""
 
-    def __init__(self, pe: dnfile.dnPE, blob: bytes) -> None:
-        self.tables = pe.net.mdtables
+    def __init__(self, tables, blob: bytes) -> None:
+        self.tables = tables
         self.blob = blob
         self.offset = 0
 
@@ -127,10 +137,10 @@ class SignatureReader:
         table, index = coded & 0x3, coded >> 2
         if table == 0:
             row = self.tables.TypeDef.rows[index - 1]
-            return f"{row.TypeNamespace}.{row.TypeName}"
+            return f"{row.TypeNamespace}.{row.TypeName}" if str(row.TypeNamespace) else str(row.TypeName)
         if table == 1:
-            return type_ref_name(self.tables.TypeRef.rows[index - 1]).split(".")[-1]
-        return "typespec"
+            return type_ref_name(self.tables.TypeRef.rows[index - 1])
+        raise ValueError(f"TypeDefOrRef coded index of table {table}")
 
     def type(self) -> str:
         element = self.blob[self.offset]
@@ -152,31 +162,43 @@ class SignatureReader:
         if element in (0x1F, 0x20):
             self.type_def_or_ref()
             return self.type()
-        return f"0x{element:02X}"
+        # ARRAY (0x14), FNPTR (0x1B), SENTINEL (0x41) and the rest carry data this reader does not
+        # skip: going on would read the rest of the blob from the wrong place.
+        raise ValueError(f"unsupported element type 0x{element:02X}")
 
-    def member(self) -> str:
+    def method(self) -> tuple[str, list[str], str]:
+        """A method signature as its prefix (static, generic arity), parameter types and return type."""
         flags = self.blob[0]
         self.offset = 1
-        if flags & 0x0F == 0x06:
-            return f": {self.type()}"
-        generic = f"<{self.uint()}>" if flags & 0x10 else ""
+        prefix = ("" if flags & 0x20 else "static ") + (f"<{self.uint()}>" if flags & 0x10 else "")
         count = self.uint()
         returned = self.type()
-        parameters = [self.type() for _ in range(count)]
-        static = "" if flags & 0x20 else "static "
-        return f"{generic}({', '.join(parameters)}) -> {static}{returned}"
+        return prefix, [self.type() for _ in range(count)], returned
+
+    def member(self) -> str:
+        if self.blob[0] & 0x0F == 0x06:
+            self.offset = 1
+            return f": {self.type()}"
+        prefix, parameters, returned = self.method()
+        return f"{prefix}({', '.join(parameters)}) -> {returned}"
 
 
 def signature(pe: dnfile.dnPE, member) -> str:
     try:
-        return SignatureReader(pe, blob_bytes(member.Signature)).member()
-    except (IndexError, KeyError) as error:
+        return SignatureReader(pe.net.mdtables, blob_bytes(member.Signature)).member()
+    except (IndexError, ValueError) as error:
         print(f"warning: cannot read the signature of {member.Name}: {error!r}", file=sys.stderr)
         return "(?)"
 
 
+class NotAModule(Exception):
+    pass
+
+
 def inspect(path: Path) -> dict:
     pe = dnfile.dnPE(str(path))
+    if pe.net is None:
+        raise NotAModule("a native PE file, with no .NET metadata")
     tables = pe.net.mdtables
     report: dict = {"file": path.name, "refs": [], "attributes": [], "types": defaultdict(set), "members": defaultdict(set), "overrides": {}}
     assembly = tables.Assembly.rows[0] if tables.Assembly else None
@@ -205,7 +227,7 @@ def inspect(path: Path) -> dict:
         else:
             continue
         if owner in API_ASSEMBLIES:
-            report["members"][owner].add(f"{type_name}::{member.Name}{signature(pe, member)}")
+            report["members"][owner].add(f"{type_name}::{member.Name} {signature(pe, member)}")
 
     for attribute in tables.CustomAttribute or []:
         parent = attribute.Parent
@@ -217,7 +239,13 @@ def inspect(path: Path) -> dict:
         type_ref = ctor.Class.row
         if scope_assembly(type_ref) != "MelonLoader":
             continue
-        report["attributes"].append(f"{type_ref.TypeName}({', '.join(ser_strings(blob_bytes(attribute.Value)))})")
+        try:
+            _, parameter_types, _ = SignatureReader(tables, blob_bytes(ctor.Signature)).method()
+            arguments = ", ".join(attribute_arguments(blob_bytes(attribute.Value), parameter_types))
+        except (IndexError, ValueError, UnicodeDecodeError) as error:
+            print(f"warning: cannot read the arguments of {type_ref.TypeName} in {path.name}: {error!r}", file=sys.stderr)
+            arguments = "?"
+        report["attributes"].append(f"{type_ref.TypeName}({arguments})")
 
     melon_bases = {"MelonLoader.MelonMod", "MelonLoader.MelonPlugin"}
     type_defs = tables.TypeDef.rows if tables.TypeDef else []
@@ -246,36 +274,43 @@ def print_report(report: dict) -> None:
     print()
 
 
-def main() -> int:
-    if len(sys.argv) < 2:
+def mod_files(targets: list[Path]) -> list[Path]:
+    paths: list[Path] = []
+    for target in targets:
+        # A mod turned off in the game folder (".dll_disabled") is still one the user wants.
+        paths.extend(sorted([*target.glob("*.dll"), *target.glob("*.dll_disabled")]) if target.is_dir() else [target])
+    return paths
+
+
+def main(arguments: list[str]) -> int:
+    if not arguments:
         print(__doc__)
         return 2
-    paths: list[Path] = []
-    for argument in sys.argv[1:]:
-        target = Path(argument)
-        paths.extend(sorted(target.glob("*.dll")) if target.is_dir() else [target])
+    paths = mod_files([Path(argument) for argument in arguments])
     union: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
+    failures = 0
     for path in paths:
         try:
             report = inspect(path)
-        except (dnfile.errors.dnFormatError, OSError, IndexError, AttributeError) as error:
-            print(f"## {path.name}: cannot read its metadata: {error!r}\n")
+        except (pefile.PEFormatError, NotAModule, OSError) as error:
+            print(f"error: cannot read the metadata of {path}: {error}", file=sys.stderr)
+            failures += 1
             continue
         print_report(report)
         for owner in API_ASSEMBLIES:
             for member in report["members"][owner]:
-                union[owner][member].add(path.stem)
+                union[owner][member].add(path.name)
             for type_name in report["types"][owner]:
-                union[owner][type_name].add(path.stem)
+                union[owner][type_name].add(path.name)
         for methods in report["overrides"].values():
             for method in methods:
-                union["callbacks"][method].add(path.stem)
+                union["callbacks"][method].add(path.name)
     print("# Union: name -> mods")
     for owner in ("callbacks", *API_ASSEMBLIES):
         for name in sorted(union[owner]):
             print(f"{owner}  {name}  [{len(union[owner][name])}] {', '.join(sorted(union[owner][name]))}")
-    return 0
+    return 1 if failures else 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))
