@@ -33,5 +33,10 @@ public sealed class UnityCallbacks : UnityEngine.MonoBehaviour
 
     public void OnGUI() => Dispatcher?.Gui();
 
-    public void OnApplicationQuit() => Dispatcher?.Deinitialize();
+    // The mods first, then their preferences to disk, as MelonLoader saves them when it quits.
+    public void OnApplicationQuit()
+    {
+        Dispatcher?.Deinitialize();
+        Preferences.Save();
+    }
 }

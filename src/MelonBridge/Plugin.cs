@@ -18,8 +18,11 @@ public sealed class Plugin : BasePlugin
     public const string Name = "MelonBridge";
     public const string Version = "0.1.0";
 
-    // The folder MelonLoader reads its mods from, so the user's mods stay where they are.
+    // The folders MelonLoader reads its mods from and keeps their files in, so the user's mods and
+    // settings stay where they are.
     private const string ModsFolder = "Mods";
+    private const string UserDataFolder = "UserData";
+    private const string PreferencesFile = "MelonPreferences.cfg";
 
     public override void Load()
     {
@@ -34,6 +37,9 @@ public sealed class Plugin : BasePlugin
         }
         var interop = Path.Combine(Paths.BepInExRootPath, "interop");
         MelonLogging.Connect(section => new BepInExLog(Logger.CreateLogSource(section)));
+        var preferences = Path.Combine(Paths.GameRootPath, UserDataFolder, PreferencesFile);
+        Preferences.Open(preferences);
+        Log.LogInfo($"Preferences read from {preferences}");
         Log.LogInfo($"Loading MelonLoader mods from {modsDirectory} for {game.Developer}/{game.Name}");
         IReadOnlyList<MelonLoader.MelonMod> melons;
         using (var resolver = Resolver(interop, modsDirectory))
