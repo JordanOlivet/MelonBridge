@@ -11,36 +11,41 @@ Read first, in order: `docs/STATUS.md`, `docs/ROADMAP.md`, `docs/adr/README.md`,
 ## Commands
 
 ```sh
-uv run tools/check.py                         # check: file sizes, ADR numbers, white space, roadmap, ruff, the tools' pytest, C# build with analyzers (before each commit; CI runs it)
+uv run tools/check.py                         # check: file sizes, ADR numbers, white space, roadmap, ruff, the tools' pytest, C# build with analyzers, C# tests (before each commit; CI runs it)
 uv run tools/check.py --fix-whitespace        # repair what the white space step reports
 uv run tools/check.py --update-baseline       # after a file listed in ratchet-baseline.txt shrank
-dotnet build MelonBridge.slnx -c Release      # build: src/MelonBridge/bin/Release/net6.0/MelonBridge.dll
+dotnet build MelonBridge.slnx -c Release      # build: src/MelonBridge/bin/Release/net6.0/ holds MelonBridge.dll, MelonBridge.Core.dll, MelonLoader.dll
+dotnet test MelonBridge.slnx -c Release --filter Category=Benchmark --logger "console;verbosity=detailed"   # the hot path's benchmark
 uv run tools/mod_inventory.py <Mods folder>   # the MelonLoader API the mods reference, from their metadata (docs/mod-inventory.md)
 ```
 
-Run: copy `MelonBridge.dll` to `<game>/BepInEx/plugins/` and launch the game; `<game>/BepInEx/LogOutput.log` shows `MelonBridge 0.1.0 loaded`. Over the Hill is `C:\Program Files (x86)\Steam\steamapps\common\over the hill`.
+Run: copy `MelonBridge.dll`, `MelonBridge.Core.dll` and `MelonLoader.dll` (never the stub `UnityEngine.CoreModule.dll`, never `Mono.Cecil.dll`) to `<game>/BepInEx/plugins/MelonBridge/`, put the MelonLoader mods in `<game>/Mods`, turn MelonLoader off (`disable = true` in `<game>/UserData/Loader.cfg`) and launch the game; `<game>/BepInEx/LogOutput.log` shows `MelonBridge 0.1.0 loaded`, then a line per mod file and `N mod(s) loaded`. Over the Hill is `C:\Program Files (x86)\Steam\steamapps\common\over the hill`.
 
 ## Test levels
 
 | Level | Command | Runs in CI |
 |-------|---------|------------|
-| unit | the tools: `tools/test_*.py`, run by pytest in the check. The bridge: absent for now, it has no logic yet; the first logic (R-4) brings an xUnit project, run by `dotnet test` in the check. | the tools: yes, in the check |
-| integration | absent for now: it will load test mods built against the bridge's MelonLoader API, outside the game. Comes with R-4. | not yet |
+| unit | `dotnet test` in the check: `tests/MelonBridge.Tests` (the core and the API, on Cecil modules built in memory); the tools: `tools/test_*.py`, pytest in the check. | yes, in the check |
+| integration | the same `dotnet test`: `ModLoaderTests` and `MelonDispatcherTests` load `tests/MelonBridge.TestMod`, a mod built against the bridge's API, from its bytes. | yes, in the check |
 | end-to-end | manual: install the plugin and the mods in Over the Hill, launch, read `BepInEx/LogOutput.log`. | no: needs the game, a window and a GPU |
 
 ## Hot paths
 
-The per-frame dispatch of the mods' callbacks (`OnUpdate` and the like), once it exists: it runs every frame for every mod. Protocol to be written with R-4. Until then: none.
+The per-frame dispatch of the mods' callbacks (`MelonDispatcher.Update`, `LateUpdate`, `Gui`): it runs every frame for every mod that overrides the callback. Protocol: `DispatchBenchmark` (13 melons, a million frames), the benchmark command above, Release, the same machine, back to back before and after; quote its line `13 melons, 1000000 frames: … ns per frame`. Baseline at R-4: 186.5 ns per frame, 14.3 ns per call.
 
 ## Architecture
 
-- `src/MelonBridge`: the BepInEx plugin (`Plugin`, a `BasePlugin`). For now it only logs its load.
-- To come with R-4: a framework-free core (finding mods, reading their attributes, ordering, dispatch), tested alone; the MelonLoader API surface as an assembly named `MelonLoader`; the plugin stays a thin layer over BepInEx.
+Three assemblies (ADR-006):
+
+- `src/MelonLoader`: the API the mods call, assembly `MelonLoader` 0.7.3.0. Only what an inventoried mod uses (`docs/mod-inventory.md`).
+- `src/MelonBridge.Core`: the loader, without BepInEx or Unity: `InteropNameRewriter` (ADR-005), `ReferenceChecker`, `ModLoader` (check, load, filter by `MelonGame`, create), `MelonDispatcher` (callbacks), `InteropDirectoryCatalog` (BepInEx's interop folder).
+- `src/MelonBridge`: the BepInEx plugin: `Plugin` reads `<game>/Mods` and runs the core; `UnityCallbacks`, a `MonoBehaviour` injected into IL2CPP, forwards Start, Update, LateUpdate, OnGUI and OnApplicationQuit; `SceneCallbacks` patches `SceneManager.Internal_SceneLoaded` and `Internal_SceneUnloaded`.
+- `stubs/UnityEngine.CoreModule`: compile-time signatures of the Unity members the plugin uses, never deployed (ADR-007).
+- `tests/MelonBridge.Tests` (net10.0) and `tests/MelonBridge.TestMod`, the fixture mod.
 - `tools/check.py`: the check (ADR-003). `tools/mod_inventory.py`: reads the mods' metadata for `docs/mod-inventory.md`.
 
 ## Departures from the global rules
 
-- No unit or integration test of the bridge yet: there is no logic to test; both come with R-4.
 - The first commits went straight to `main`, with the user's agreement: an empty repository had nothing to review against.
 
 ## Gotchas
@@ -49,3 +54,5 @@ The per-frame dispatch of the mods' callbacks (`OnUpdate` and the like), once it
 - `net6.0` is out of support: the SDK's warning is turned off (`CheckEolTargetFramework`), or it would fail the build.
 - Never commit a game file, an interop assembly or a third-party mod (ADR-002): `.gitignore` refuses every `*.dll`. Never commit decompiled code of a mod (ADR-001).
 - MelonLoader and BepInEx name the interop assemblies differently (`Il2CppFMODUnity` against `FMODUnity`, `Il2Cpp.X` against `X`): the loader rewrites each mod's references when it loads it (ADR-005).
+- A Unity member the plugin needs goes into `stubs/UnityEngine.CoreModule` with the exact signature of `BepInEx/interop/UnityEngine.CoreModule.dll` (ADR-007); a mismatch shows only in the game, as a `MissingMethodException`.
+- The tests' registration lists are static (`MelonMod.RegisteredMelons`): the test assembly runs without parallelization.
