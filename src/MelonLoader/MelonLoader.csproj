@@ -13,6 +13,8 @@
   <ItemGroup>
     <!-- MelonLoader's TOML library, for the same preferences file format (ADR-009); deployed with the plugin. -->
     <PackageReference Include="Samboy063.Tomlet" Version="6.2.0" />
+    <!-- HarmonyX, which BepInEx ships at the version MelonLoader 0.7.3 references (2.10.2); never deployed by the bridge. -->
+    <PackageReference Include="HarmonyX" Version="2.10.2" />
   </ItemGroup>
 
   <ItemGroup>
