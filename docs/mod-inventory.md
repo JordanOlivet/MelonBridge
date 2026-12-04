@@ -62,7 +62,7 @@ Members with their signature, and how many of the 13 mods call them. A missing m
 ### Provided by BepInEx already
 
 - `0Harmony`: the mods reference 2.10.2.0, BepInEx be.788 ships 2.10.2.0. Used: `Harmony(string)`, `Patch`, `PatchAll(Type)`, `UnpatchSelf`, `HarmonyMethod`, `AccessTools.Method`, the `HarmonyPatch`, `HarmonyPrefix`, `HarmonyPostfix`, `HarmonyPriority` attributes, `MethodType`.
-- `Il2CppInterop.Runtime` and `.Common`: the mods reference 1.5.1.0, BepInEx ships 1.5.3.0. Used: arrays (`Il2CppArrayBase`, `Il2CppStructArray`, `Il2CppReferenceArray`, `Il2CppStringArray`), `Il2CppObjectBase.Cast`, `TryCast`, `Pointer`, `ObjectClass`, `DelegateSupport.ConvertDelegate`, `Il2CppType.Of`, `Il2CppClassPointerStore`, `IL2CPP` natives, `Il2CppException`, `ClassInjector.RegisterTypeInIl2Cpp` (1), `Il2CppInteropUtils.GetIl2CppMethodInfoPointerFieldForGeneratedMethod` (2). That a lower referenced version binds to the higher one is to verify in R-3.
+- `Il2CppInterop.Runtime` and `.Common`: the mods reference 1.5.1.0, BepInEx ships 1.5.3.0. Used: arrays (`Il2CppArrayBase`, `Il2CppStructArray`, `Il2CppReferenceArray`, `Il2CppStringArray`), `Il2CppObjectBase.Cast`, `TryCast`, `Pointer`, `ObjectClass`, `DelegateSupport.ConvertDelegate`, `Il2CppType.Of`, `Il2CppClassPointerStore`, `IL2CPP` natives, `Il2CppException`, `ClassInjector.RegisterTypeInIl2Cpp` (1), `Il2CppInteropUtils.GetIl2CppMethodInfoPointerFieldForGeneratedMethod` (2). The lower referenced version binds to the higher one: seen in the game in R-3 (ADR-005).
 
 ## Interop names (R-3)
 
