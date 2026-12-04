@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- net10.0: the runtime the SDK and CI have; the libraries under test target net6.0. -->
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <!-- Test names are sentences with underscores; expected values are inline arrays, built once per test. -->
+    <NoWarn>$(NoWarn);CA1707;CA1861</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The tests reach the framework-free core and the API, so BepInEx is never loaded at test time. -->
+    <ProjectReference Include="../../src/MelonBridge.Core/MelonBridge.Core.csproj" />
+    <ProjectReference Include="../../src/MelonLoader/MelonLoader.csproj" />
+    <!-- Copied next to the tests and read as bytes, never loaded by reference: the loader loads it as it would a mod. -->
+    <ProjectReference Include="../MelonBridge.TestMod/MelonBridge.TestMod.csproj" />
+  </ItemGroup>
+
+</Project>

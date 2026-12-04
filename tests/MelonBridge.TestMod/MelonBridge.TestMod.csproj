@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- A mod built against the bridge's MelonLoader API, loaded by the integration tests from its bytes. -->
+    <TargetFramework>net6.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/MelonLoader/MelonLoader.csproj" />
+  </ItemGroup>
+
+</Project>

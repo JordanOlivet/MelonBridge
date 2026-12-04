@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>MelonBridge.Core</AssemblyName>
+    <RootNamespace>MelonBridge.Core</RootNamespace>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../MelonLoader/MelonLoader.csproj" />
+    <!-- BepInEx ships this version in BepInEx/core: the plugin never deploys its own copy (ADR-005). -->
+    <PackageReference Include="Mono.Cecil" Version="0.11.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="MelonBridge.Tests" />
+  </ItemGroup>
+
+</Project>
