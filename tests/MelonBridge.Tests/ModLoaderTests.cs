@@ -57,7 +57,7 @@ public class ModLoaderTests
         var bytes = Edited(module =>
         {
             var melonLoader = module.AssemblyReferences.Single(reference => reference.Name == "MelonLoader");
-            var msg = new MethodReference("Msg", module.TypeSystem.Void, new TypeReference("MelonLoader", "MelonLogger", module, melonLoader));
+            var msg = new MethodReference("Msg", module.TypeSystem.Void, new TypeReference("MelonLoader", "NotInTheBridge", module, melonLoader));
             msg.Parameters.Add(new ParameterDefinition(module.TypeSystem.String));
             var initialize = module.Types.Single(type => type.Name == "TestMod").Methods.Single(method => method.Name == "OnInitializeMelon");
             var il = initialize.Body.GetILProcessor();
@@ -68,8 +68,8 @@ public class ModLoaderTests
         var (melon, log) = Load(bytes, OverTheHill);
 
         Assert.Null(melon);
-        Assert.Contains(log.Lines, line => line.StartsWith("error: MelonBridge.TestMod.dll: not loaded, MelonBridge lacks 2 MelonLoader member(s): [MelonLoader] MelonLoader.MelonLogger", StringComparison.Ordinal)
-            && line.Contains("MelonLoader.MelonLogger::Msg(System.String)", StringComparison.Ordinal));
+        Assert.Contains(log.Lines, line => line.StartsWith("error: MelonBridge.TestMod.dll: not loaded, MelonBridge lacks 2 MelonLoader member(s): [MelonLoader] MelonLoader.NotInTheBridge", StringComparison.Ordinal)
+            && line.Contains("MelonLoader.NotInTheBridge::Msg(System.String)", StringComparison.Ordinal));
     }
 
     [Fact]

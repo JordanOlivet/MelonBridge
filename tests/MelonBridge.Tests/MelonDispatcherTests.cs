@@ -15,7 +15,7 @@ public class MelonDispatcherTests
         var log = new ListLog();
         var loader = new ModLoader(new FakeCatalog(), Modules.ResolverOverTestOutput(), log, new GameIdentity("Funselektor", "over the hill"));
         var melons = loader.Load(new[] { new ModFile("MelonBridge.TestMod.dll", File.ReadAllBytes(Modules.TestModPath)) });
-        return (melons.Single(), log, new MelonDispatcher(melons, log));
+        return (melons.Single(), log, new MelonDispatcher(melons));
     }
 
     private static List<string> Calls(MelonMod melon) => (List<string>)melon.GetType().GetProperty("Calls")!.GetValue(melon)!;
@@ -49,7 +49,7 @@ public class MelonDispatcherTests
         var melons = new[] { loader.Load(new[] { new ModFile("A.dll", bytes) }).Single(), loader.Load(new[] { new ModFile("B.dll", bytes) }).Single() };
         melons[0].GetType().GetProperty("ThrowOnUpdate")!.SetValue(melons[0], true);
 
-        new MelonDispatcher(melons, log).Update();
+        new MelonDispatcher(melons).Update();
 
         Assert.Equal(new[] { "OnUpdate" }, Calls(melons[1]));
     }
@@ -64,17 +64,18 @@ public class MelonDispatcherTests
     }
 
     [Fact]
-    public void A_callback_that_throws_is_reported_once_in_full_then_every_thousandth_time()
+    public void A_callback_that_throws_is_reported_through_the_melon_s_logger_once_in_full_then_every_thousandth_time()
     {
-        var (melon, log, dispatcher) = Loaded();
+        var logs = SectionLogs.Connect();
+        var (melon, _, dispatcher) = Loaded();
         melon.GetType().GetProperty("ThrowOnUpdate")!.SetValue(melon, true);
 
         for (var frame = 0; frame < MelonDispatcher.RepeatReportInterval; frame++)
             dispatcher.Update();
 
-        var errors = log.Lines.Where(line => line.StartsWith("error: Test Mod: OnUpdate", StringComparison.Ordinal)).ToList();
+        var errors = logs.Lines.Where(line => line.StartsWith("Test_Mod: error: OnUpdate", StringComparison.Ordinal)).ToList();
         Assert.Equal(2, errors.Count);
         Assert.Contains("planted update failure", errors[0], StringComparison.Ordinal);
-        Assert.StartsWith($"error: Test Mod: OnUpdate has thrown {MelonDispatcher.RepeatReportInterval} times", errors[1], StringComparison.Ordinal);
+        Assert.StartsWith($"Test_Mod: error: OnUpdate has thrown {MelonDispatcher.RepeatReportInterval} times", errors[1], StringComparison.Ordinal);
     }
 }

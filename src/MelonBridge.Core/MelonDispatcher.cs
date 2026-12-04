@@ -6,14 +6,14 @@ using MelonLoader;
 
 namespace MelonBridge.Core;
 
-/// Runs the melons' lifecycle callbacks. A callback that throws is reported and the others still run;
-/// the melon stays loaded, as under MelonLoader 0.7.3.
+/// Runs the melons' lifecycle callbacks. A callback that throws is reported through the melon's own
+/// logger, so the error callbacks other mods subscribe to see it, and the others still run; the melon stays
+/// loaded, as under MelonLoader 0.7.3.
 public sealed class MelonDispatcher
 {
     // A repeating callback that keeps failing is reported in full once, then once every this many failures.
     internal const int RepeatReportInterval = 1000;
 
-    private readonly ILoaderLog log;
     private readonly Callback initialize;
     private readonly Callback lateInitialize;
     private readonly Callback update;
@@ -23,9 +23,8 @@ public sealed class MelonDispatcher
     private readonly Callback sceneLoaded;
     private readonly Callback sceneUnloaded;
 
-    public MelonDispatcher(IReadOnlyList<MelonMod> melons, ILoaderLog log)
+    public MelonDispatcher(IReadOnlyList<MelonMod> melons)
     {
-        this.log = log;
         initialize = new Callback(melons, nameof(MelonBase.OnInitializeMelon));
         lateInitialize = new Callback(melons, nameof(MelonBase.OnLateInitializeMelon));
         update = new Callback(melons, nameof(MelonBase.OnUpdate));
@@ -56,7 +55,7 @@ public sealed class MelonDispatcher
     internal int Listeners(string callbackName) => new[] { initialize, lateInitialize, update, lateUpdate, gui, deinitialize, sceneLoaded, sceneUnloaded }
         .Single(callback => callback.Name == callbackName).Melons.Length;
 
-    private void Run(Callback callback, Action<MelonMod> call)
+    private static void Run(Callback callback, Action<MelonMod> call)
     {
         // Only the melons that override the callback are called: the per-frame ones run every frame.
         var melons = callback.Melons;
@@ -74,14 +73,14 @@ public sealed class MelonDispatcher
         }
     }
 
-    private void Report(Callback callback, int index, Exception error)
+    private static void Report(Callback callback, int index, Exception error)
     {
         var failures = ++callback.Failures[index];
         var melon = callback.Melons[index];
         if (failures == 1)
-            log.LogError($"{melon.Info.Name}: {callback.Name} threw: {error}");
+            melon.LoggerInstance.Error($"{callback.Name} threw: {error}");
         else if (failures % RepeatReportInterval == 0)
-            log.LogError($"{melon.Info.Name}: {callback.Name} has thrown {failures} times, last: {error.GetType().Name}: {error.Message}");
+            melon.LoggerInstance.Error($"{callback.Name} has thrown {failures} times, last: {error.GetType().Name}: {error.Message}");
     }
 
     private sealed class Callback

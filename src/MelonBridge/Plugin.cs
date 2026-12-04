@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using BepInEx;
+using BepInEx.Logging;
 using BepInEx.Unity.IL2CPP;
 using HarmonyLib;
 using MelonBridge.Core;
@@ -32,11 +33,12 @@ public sealed class Plugin : BasePlugin
             return;
         }
         var interop = Path.Combine(Paths.BepInExRootPath, "interop");
+        MelonLogging.Connect(section => new BepInExLog(Logger.CreateLogSource(section)));
         Log.LogInfo($"Loading MelonLoader mods from {modsDirectory} for {game.Developer}/{game.Name}");
         IReadOnlyList<MelonLoader.MelonMod> melons;
         using (var resolver = Resolver(interop, modsDirectory))
             melons = new ModLoader(new InteropDirectoryCatalog(interop), resolver, log, game).Load(ReadMods(modsDirectory));
-        var dispatcher = new MelonDispatcher(melons, log);
+        var dispatcher = new MelonDispatcher(melons);
 
         UnityCallbacks.Dispatcher = dispatcher;
         dispatcher.Initialize();

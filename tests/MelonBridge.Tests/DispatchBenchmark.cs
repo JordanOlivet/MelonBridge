@@ -31,7 +31,7 @@ public class DispatchBenchmark
         var melons = Enumerable.Range(0, Melons).Select(_ => loader.Load(new[] { new ModFile("MelonBridge.TestMod.dll", bytes) }).Single()).ToList();
         // The test mod records each call; the lists are cleared outside the timing's main cost.
         var calls = melons.Select(melon => (System.Collections.Generic.List<string>)melon.GetType().GetProperty("Calls")!.GetValue(melon)!).ToList();
-        var dispatcher = new MelonDispatcher(melons, log);
+        var dispatcher = new MelonDispatcher(melons);
 
         for (var frame = 0; frame < 10_000; frame++)
             dispatcher.Update();
