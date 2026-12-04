@@ -37,6 +37,9 @@ public sealed class Plugin : BasePlugin
         var interop = Path.Combine(Paths.BepInExRootPath, "interop");
         MelonLogging.Connect(section => new BepInExLog(Logger.CreateLogSource(section)));
         MelonFolders.Initialize(Paths.GameRootPath);
+        // Connected even when Dobby is missing: an Attach then fails with a log line rather than an exception.
+        Dobby.Load(Log);
+        NativeHookBackend.Connect(Dobby.Attach);
         var preferences = Path.Combine(MelonLoader.Utils.MelonEnvironment.UserDataDirectory, PreferencesFile);
         if (Preferences.Open(preferences))
             Log.LogInfo($"Preferences read from {preferences}");

@@ -5,6 +5,8 @@
     <AssemblyName>MelonBridge</AssemblyName>
     <RootNamespace>MelonBridge</RootNamespace>
     <Version>0.1.0</Version>
+    <!-- Function pointers to Dobby's exports (ADR-011). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>
