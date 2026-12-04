@@ -200,17 +200,13 @@ public sealed class MelonPreferencesTests : IDisposable
         own_category.SetFilePath(own);
         own_category.CreateEntry("Kept", 1);
         MelonPreferences.CreateCategory("Elevation").CreateEntry("Scale", 1);
-        File.SetAttributes(DefaultFile, FileAttributes.ReadOnly);
-        try
-        {
-            MelonPreferences.Save();
-            own_category.SaveToFile(false);
-            MelonPreferences.CreateCategory("Elevation").SaveToFile(true);
-        }
-        finally
-        {
-            File.SetAttributes(DefaultFile, FileAttributes.Normal);
-        }
+        // A folder where the file should be: neither Windows nor Linux (nor root, as in CI) can write it.
+        File.Delete(DefaultFile);
+        Directory.CreateDirectory(DefaultFile);
+
+        MelonPreferences.Save();
+        own_category.SaveToFile(false);
+        MelonPreferences.CreateCategory("Elevation").SaveToFile(true);
 
         Assert.Contains("Kept = 1", File.ReadAllText(own), StringComparison.Ordinal);
         Assert.Contains(logs.Lines, line => line.Contains($"Preferences could not be written to {DefaultFile}", StringComparison.Ordinal));
