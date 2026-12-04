@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using MelonBridge.Core;
 using MelonLoader.NativeUtils;
@@ -51,6 +52,21 @@ public class NativeHookTests
         Assert.False(hook.IsHooked);
         Assert.Equal(IntPtr.Zero, hook.TrampolineHandle);
         Assert.Contains(logs.Lines, line => line.Contains("NativeHook<Original> of 0x1000: the native hook could not be attached", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_refused_attach_is_tried_again_by_the_next_call()
+    {
+        SectionLogs.Connect();
+        var answers = new Queue<IntPtr>(new[] { IntPtr.Zero, DoublerPointer });
+        NativeHookBackend.Connect((_, _) => answers.Dequeue());
+        var hook = new NativeHook<Original>(new IntPtr(0x1000), new IntPtr(0x2000));
+
+        hook.Attach();
+        hook.Attach();
+
+        Assert.True(hook.IsHooked);
+        Assert.Equal(42, hook.Trampoline(21));
     }
 
     [Fact]
