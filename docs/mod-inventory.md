@@ -6,7 +6,7 @@ Rerun the tool when a mod is added or updated, and update this file.
 
 ## The mods
 
-All 13 are built against MelonLoader 0.7.3.0, Il2CppInterop 1.5.1.0 and, for those that use it, 0Harmony 2.10.2.0. None references another mod.
+All 13 are built against MelonLoader 0.7.3.0. The 12 that reference Il2CppInterop (all but OTHImprovedEngineSounds) reference 1.5.1.0; the 7 that reference 0Harmony reference 2.10.2.0. None references another mod.
 
 | Mod (file) | Name, version, author | `MelonGame` | Callbacks it overrides | Notes |
 |------------|-----------------------|-------------|------------------------|-------|
@@ -22,7 +22,7 @@ All 13 are built against MelonLoader 0.7.3.0, Il2CppInterop 1.5.1.0 and, for tho
 | OTHPerfFix | Performance Fixes 0.3.1, Hansenbansen | Funselektor, over the hill | `OnInitializeMelon`, `OnUpdate`, `OnSceneWasUnloaded` | Patches by hand through `HarmonyInstance`; `OnEntryValueChanged`. |
 | QuickShift | QuickShift 0.1.0, Spencer | Funselektor, over the hill | `OnInitializeMelon` | Relies on automatic Harmony patching. |
 | UpgradeRefund | Upgrade Refund 0.1.1 | any game | `OnInitializeMelon`, `OnUpdate` | Relies on automatic Harmony patching. |
-| OverTheHillUnlimited.MelonLoader (disabled: `.dll_disabled`) | Over the Hill Unlimited 0.4.5, t04glovern | Funselektor, over the hill | `OnInitializeMelon`, `OnLateInitializeMelon`, `OnUpdate`, `OnDeinitializeMelon` | `[HarmonyDontPatchAll]`, own `Harmony` and `PatchAll`; `ClassInjector`; `OnEntryValueChanged`. |
+| OverTheHillUnlimited.MelonLoader (disabled: `.dll_disabled`; still wanted, the user turned it off because it crashed the game in some cases under MelonLoader, and will test it again at its next update) | Over the Hill Unlimited 0.4.5, t04glovern | Funselektor, over the hill | `OnInitializeMelon`, `OnLateInitializeMelon`, `OnUpdate`, `OnDeinitializeMelon` | `[HarmonyDontPatchAll]`, own `Harmony` and `PatchAll`; `ClassInjector`; `OnEntryValueChanged`. |
 
 The Johnathan suite (BetterShadows, DynamicWeather, FastTravel, WetWorld) shares one pattern: its own `MelonLogger.Instance`, the logger's callback handlers (it sees every mod's log lines), `MelonTypeBase<MelonMod>.RegisteredMelons` with each melon's `Info` (it lists the loaded mods), and `MelonPreferences.GetCategory` across categories.
 
@@ -47,7 +47,7 @@ Members with their signature, and how many of the 13 mods call them. A missing m
 
 - `MelonPreferences`: `CreateCategory(string)` (5), `CreateCategory(string, string)` (9), `GetCategory(string)` (5), `CreateEntry<T>(string, string, T, string, string, bool, bool, ValueValidator)` (3), `Save()` (1), the field `Categories`: `List<MelonPreferences_Category>` (1).
 - `MelonPreferences_Category`: `CreateEntry<T>(string, T, string, string, bool, bool, ValueValidator, string)` (12), `GetEntry<T>(string)` (6), `SaveToFile(bool)` (9), `LoadFromFile(bool)` (1), `SetFilePath(string)` (1), the field `Entries`: `List<MelonPreferences_Entry>` (1), `Identifier`, `DisplayName`, `IsHidden` (1).
-- `MelonPreferences_Entry<T>`: `Value` get (12) and set (9), `DefaultValue` (4), the field `OnEntryValueChanged`: `MelonEvent<T, T>` (2), with `MelonEventBase<LemonAction<T, T>>.Subscribe(LemonAction<T, T>, int, bool)` and `LemonAction<T1, T2>`.
+- `MelonPreferences_Entry<T>`: `Value` get (12) and set (9), `DefaultValue` (4), the field `OnEntryValueChanged`: `MelonEvent<T, T>` (2), with `MelonEventBase<T>.Subscribe(T, int, bool)` and `LemonAction<T1, T2>(object, IntPtr)`. In MelonLoader 0.7.3's metadata, `MelonEvent<T1, T2>` derives from `MelonEventBase<LemonAction<T1, T2>>`.
 - `MelonPreferences_Entry` (ModConfigurator): `Identifier`, `DisplayName`, `Description`, `IsHidden`, `Category`, `BoxedValue` get and set, `Validator`, `GetReflectedType()`, `GetDefaultValueAsString()`, `ResetToDefault()`.
 - `MelonLoader.Preferences.ValueValidator` (in the `CreateEntry` signatures, 12), `IValueRange.MinValue` and `MaxValue` (1), `ValueRange<T>(T, T)` (1).
 - The file stays MelonLoader's `UserData/MelonPreferences.cfg` (TOML), which already holds the user's settings.
@@ -61,8 +61,8 @@ Members with their signature, and how many of the 13 mods call them. A missing m
 
 ### Provided by BepInEx already
 
-- `0Harmony`: the mods reference 2.10.2.0, BepInEx be.788 ships 2.10.2.0. Used: `Harmony(string)`, `Patch`, `PatchAll(Type)`, `UnpatchSelf`, `HarmonyMethod`, `AccessTools.Method`, the `HarmonyPatch`, `HarmonyPrefix`, `HarmonyPostfix`, `HarmonyPriority` attributes.
-- `Il2CppInterop.Runtime` and `.Common`: the mods reference 1.5.1.0, BepInEx ships 1.5.3.0. Used: arrays (`Il2CppArrayBase`, `Il2CppStructArray`, `Il2CppReferenceArray`, `Il2CppStringArray`), `Il2CppObjectBase.Cast`, `TryCast`, `Pointer`, `DelegateSupport.ConvertDelegate`, `Il2CppType.Of`, `Il2CppClassPointerStore`, `IL2CPP` natives, `Il2CppException`, `ClassInjector.RegisterTypeInIl2Cpp` (1), `Il2CppInteropUtils.GetIl2CppMethodInfoPointerFieldForGeneratedMethod` (2). That a lower referenced version binds to the higher one is to verify in R-3.
+- `0Harmony`: the mods reference 2.10.2.0, BepInEx be.788 ships 2.10.2.0. Used: `Harmony(string)`, `Patch`, `PatchAll(Type)`, `UnpatchSelf`, `HarmonyMethod`, `AccessTools.Method`, the `HarmonyPatch`, `HarmonyPrefix`, `HarmonyPostfix`, `HarmonyPriority` attributes, `MethodType`.
+- `Il2CppInterop.Runtime` and `.Common`: the mods reference 1.5.1.0, BepInEx ships 1.5.3.0. Used: arrays (`Il2CppArrayBase`, `Il2CppStructArray`, `Il2CppReferenceArray`, `Il2CppStringArray`), `Il2CppObjectBase.Cast`, `TryCast`, `Pointer`, `ObjectClass`, `DelegateSupport.ConvertDelegate`, `Il2CppType.Of`, `Il2CppClassPointerStore`, `IL2CPP` natives, `Il2CppException`, `ClassInjector.RegisterTypeInIl2Cpp` (1), `Il2CppInteropUtils.GetIl2CppMethodInfoPointerFieldForGeneratedMethod` (2). That a lower referenced version binds to the higher one is to verify in R-3.
 
 ## Interop names (R-3)
 
