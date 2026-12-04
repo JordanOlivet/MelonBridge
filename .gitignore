@@ -2,7 +2,7 @@
 bin/
 obj/
 dist/
-output/
+/output/
 *.user
 *.suo
 .vs/

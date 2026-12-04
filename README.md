@@ -8,7 +8,7 @@ The MelonLoader API grows one mod at a time: only what a mod we run actually cal
 
 ## Build
 
-On Windows, run `build.bat`: it builds in Release and gathers in `output/` the four DLLs the game needs, `MelonBridge.dll`, `MelonBridge.Core.dll`, `MelonLoader.dll` and `Tomlet.dll`. Copy them to `BepInEx/plugins/MelonBridge/` in the game folder, put the MelonLoader mods in `Mods/`, and turn MelonLoader off (`disable = true` in `UserData/Loader.cfg`).
+On Windows, run `build.bat` (a double-click works): it builds in Release and gathers in `output/` the four DLLs the game needs, `MelonBridge.dll`, `MelonBridge.Core.dll`, `MelonLoader.dll` and `Tomlet.dll`. Copy them to `BepInEx/plugins/MelonBridge/` in the game folder, put the MelonLoader mods in `Mods/`, and turn MelonLoader off (`disable = true` in `UserData/Loader.cfg`).
 
 Elsewhere, `dotnet build MelonBridge.slnx -c Release` builds the first three in `src/MelonBridge/bin/Release/net6.0/`; `Tomlet.dll` is in the NuGet cache, `samboy063.tomlet/6.2.0/lib/net6.0/`.
 
