@@ -19,7 +19,7 @@ The one ordered list of the planned work; the rule is in the common process rule
 - [x] R-9 `NativeHook<T>` on BepInEx's native detours
 - [x] R-10 `build.bat`: the Release build and the four DLLs the game needs in `output/` (PR #8)
 - [x] R-11 A log line for each preferences file saved (PR #9)
-- [~] R-8 The 13 mods of `docs/mod-inventory.md` run in Over the Hill (journal `2026-12-04-r8-play.md`). Remains: ModConfigurator's Settings > Mods menu, a Fast Travel trip, OverTheHillUnlimited (disabled until its next update)
+- [~] R-8 The 13 mods of `docs/mod-inventory.md` run in Over the Hill (journal `2026-12-04-r8-play.md`). Remains: OverTheHillUnlimited (disabled until its next update); the 12 others verified in play
 
 ## Not scheduled
 
