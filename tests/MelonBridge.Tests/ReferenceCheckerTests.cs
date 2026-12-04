@@ -18,13 +18,13 @@ public class ReferenceCheckerTests
         var method = new MethodDefinition("Run", MethodAttributes.Public | MethodAttributes.Static, mod.TypeSystem.Void);
         holder.Methods.Add(method);
         var il = method.Body.GetILProcessor();
-        // string.IsNullOrEmpty exists; MelonLoader.MelonLogger.Msg(string) does not exist in the bridge's API yet.
+        // string.IsNullOrEmpty exists; MelonLoader.NotInTheBridge.Msg(string) never will.
         il.Emit(OpCodes.Ldnull);
         il.Emit(OpCodes.Call, mod.ImportReference(typeof(string).GetMethod(nameof(string.IsNullOrEmpty))));
         il.Emit(OpCodes.Pop);
         var melonLoader = new AssemblyNameReference("MelonLoader", new Version(0, 7, 3, 0));
         mod.AssemblyReferences.Add(melonLoader);
-        var logger = new TypeReference("MelonLoader", "MelonLogger", mod, melonLoader);
+        var logger = new TypeReference("MelonLoader", "NotInTheBridge", mod, melonLoader);
         var msg = new MethodReference("Msg", mod.TypeSystem.Void, logger);
         msg.Parameters.Add(new ParameterDefinition(mod.TypeSystem.String));
         il.Emit(OpCodes.Ldnull);
@@ -44,7 +44,7 @@ public class ReferenceCheckerTests
         var missing = ReferenceChecker.FindMissing(Modules.RoundTrip(mod, Modules.ResolverOverTestOutput()));
 
         Assert.Equal(
-            new[] { new MissingReference("MelonLoader", "MelonLoader.MelonLogger"), new MissingReference("MelonLoader", "System.Void MelonLoader.MelonLogger::Msg(System.String)") },
+            new[] { new MissingReference("MelonLoader", "MelonLoader.NotInTheBridge"), new MissingReference("MelonLoader", "System.Void MelonLoader.NotInTheBridge::Msg(System.String)") },
             missing.OrderBy(reference => reference.Name, StringComparer.Ordinal));
     }
 }

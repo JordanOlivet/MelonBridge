@@ -39,6 +39,41 @@ internal sealed class ListLog : ILoaderLog
     public void LogError(string message) => Lines.Add("error: " + message);
 }
 
+/// MelonLoader's logger connected to lists: one line per call, "section: level: text".
+internal sealed class SectionLogs
+{
+    private SectionLogs()
+    {
+    }
+
+    public List<string> Lines { get; } = new();
+
+    public static SectionLogs Connect()
+    {
+        var logs = new SectionLogs();
+        MelonLogging.Connect(section => new Source(logs.Lines, section));
+        return logs;
+    }
+
+    private sealed class Source : ILoaderLog
+    {
+        private readonly List<string> lines;
+        private readonly string section;
+
+        public Source(List<string> lines, string section)
+        {
+            this.lines = lines;
+            this.section = section;
+        }
+
+        public void LogInfo(string message) => lines.Add($"{section}: info: {message}");
+
+        public void LogWarning(string message) => lines.Add($"{section}: warning: {message}");
+
+        public void LogError(string message) => lines.Add($"{section}: error: {message}");
+    }
+}
+
 internal static class Modules
 {
     /// Writes a module built in memory and reads it back, so its references come from metadata as a mod's do.

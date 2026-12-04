@@ -28,4 +28,12 @@ public sealed class TestMod : MelonMod
     public override void OnSceneWasLoaded(int buildIndex, string sceneName) => Calls.Add($"{nameof(OnSceneWasLoaded)} {buildIndex} {sceneName}");
 
     public override void OnDeinitializeMelon() => Calls.Add(nameof(OnDeinitializeMelon));
+
+    /// MelonLogger's static calls from the mod's own code, which log under the mod's name.
+    public static void LogStatically(string text)
+    {
+        MelonLogger.Msg(text);
+        MelonLogger.Warning(text);
+        MelonLogger.Error(text);
+    }
 }
