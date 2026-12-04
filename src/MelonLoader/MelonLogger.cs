@@ -1,5 +1,7 @@
 using System;
 using System.Diagnostics;
+using System.Linq;
+using System.Runtime.CompilerServices;
 using MelonLoader.Logging;
 
 namespace MelonLoader;
@@ -20,41 +22,41 @@ public static class MelonLogger
     /// Set by the bridge before any mod loads.
     internal static ILogSink? Sink { get; set; }
 
-    /// Logged under the calling melon's name, found on the stack, or under no section.
+    // Logged under the calling melon's name, found on the stack, or under no section. Not inlined: the
+    // caller's frame must stay on the stack.
+    [MethodImpl(MethodImplOptions.NoInlining)]
     public static void Msg(string txt) => WriteMsg(DefaultMelonColor, CallingMelon()?.Info.Name, txt);
 
+    [MethodImpl(MethodImplOptions.NoInlining)]
     public static void Warning(string txt) => WriteWarning(CallingMelon()?.Info.Name, txt);
 
+    [MethodImpl(MethodImplOptions.NoInlining)]
     public static void Error(string txt) => WriteError(CallingMelon()?.Info.Name, txt);
 
     private static void WriteMsg(ColorARGB sectionColor, string? section, string? txt)
     {
         var text = txt ?? "null";
-        Write(sink => sink.Msg(section, text), section, text);
+        Write(sink => sink.Msg(section, text));
         Notify(MsgDrawingCallbackHandler, handler => handler(sectionColor, DefaultTextColor, section, text), nameof(MsgDrawingCallbackHandler));
     }
 
     private static void WriteWarning(string? section, string? txt)
     {
         var text = txt ?? "null";
-        Write(sink => sink.Warning(section, text), section, text);
+        Write(sink => sink.Warning(section, text));
         Notify(WarningCallbackHandler, handler => handler(section, text), nameof(WarningCallbackHandler));
     }
 
     private static void WriteError(string? section, string? txt)
     {
         var text = txt ?? "null";
-        Write(sink => sink.Error(section, text), section, text);
+        Write(sink => sink.Error(section, text));
         Notify(ErrorCallbackHandler, handler => handler(section, text), nameof(ErrorCallbackHandler));
     }
 
-    private static void Write(Action<ILogSink> write, string? section, string text)
-    {
-        if (Sink != null)
-            write(Sink);
-        else
-            Console.WriteLine(section == null ? text : $"[{section}] {text}");
-    }
+    private static void Write(Action<ILogSink> write) => write(ConnectedSink);
+
+    private static ILogSink ConnectedSink => Sink ?? throw new InvalidOperationException("MelonLogger was used before MelonBridge connected it to a log.");
 
     /// Each handler on its own: one mod's throwing handler must not cost the logging mod its call, nor the other handlers.
     private static void Notify<T>(T? handlers, Action<T> invoke, string eventName)
@@ -70,17 +72,23 @@ public static class MelonLogger
             }
             catch (Exception error)
             {
-                Sink?.Warning(null, $"A {eventName} subscriber threw, ignored: {error}");
+                ConnectedSink.Warning(null, $"A {eventName} subscriber threw, ignored: {error}");
             }
         }
     }
 
-    /// The first melon whose assembly holds a method on the stack, as MelonLoader's stack walk does.
+    /// The melon of one of the caller's three nearest frames, as MelonLoader 0.7.3's stack walk
+    /// looks (`MelonUtils.GetMelonFromStackTrace`): a call from deeper library code has no section.
     private static MelonBase? CallingMelon()
     {
-        foreach (var frame in new StackTrace(2, false).GetFrames())
+        const int FramesLookedAt = 3;
+        var self = typeof(MelonLogger).Assembly;
+        var callerFrames = new StackTrace(false).GetFrames()
+            .Select(frame => frame.GetMethod()?.DeclaringType?.Assembly)
+            .SkipWhile(assembly => assembly == self)
+            .Take(FramesLookedAt);
+        foreach (var assembly in callerFrames)
         {
-            var assembly = frame.GetMethod()?.DeclaringType?.Assembly;
             if (assembly != null && MelonBase.ByAssembly(assembly) is { } melon)
                 return melon;
         }

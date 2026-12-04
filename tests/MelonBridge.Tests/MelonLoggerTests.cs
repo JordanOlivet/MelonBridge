@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using MelonBridge.Core;
 using MelonLoader;
 using MelonLoader.Logging;
@@ -52,6 +53,46 @@ public class MelonLoggerTests
         Assert.Equal(
             new[] { "Test Mod: info: from the mod", "Test Mod: warning: from the mod", "Test Mod: error: from the mod", $"{MelonLogging.UnsectionedSource}: info: from the bridge" },
             logs.Lines);
+    }
+
+    [Fact]
+    public void A_static_call_takes_the_melon_of_the_caller_s_three_nearest_frames_only_as_MelonLoader_does()
+    {
+        var logs = SectionLogs.Connect();
+        var melon = LoadTestMod();
+        var run = melon.GetType().GetMethod("Run")!;
+
+        run.Invoke(null, new object[] { (Action)(() => MelonLogger.Msg("near")) });
+        run.Invoke(null, new object[] { (Action)FirstOfThree });
+
+        Assert.Equal(new[] { "Test Mod: info: near", $"{MelonLogging.UnsectionedSource}: info: far" }, logs.Lines);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void FirstOfThree() => SecondOfThree();
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void SecondOfThree() => ThirdOfThree();
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void ThirdOfThree() => MelonLogger.Msg("far");
+
+    [Fact]
+    public void Each_section_gets_one_source()
+    {
+        var created = new List<string>();
+        MelonLogging.Connect(section =>
+        {
+            created.Add(section);
+            return new ListLog();
+        });
+
+        var logger = new MelonLogger.Instance("Elevation");
+        logger.Msg("a");
+        logger.Warning("b");
+        new MelonLogger.Instance("Elevation").Error("c");
+
+        Assert.Equal(new[] { "Elevation" }, created);
     }
 
     [Fact]
