@@ -7,13 +7,16 @@ MelonLoader and BepInEx both generate the game's interop assemblies with Il2CppI
 ## Decision
 
 - The bridge rewrites each mod in memory before loading it, with Mono.Cecil (in `BepInEx/core`), then loads the result with `Assembly.Load(byte[])`.
-- A game interop assembly is one whose name, `Il2Cpp` prefix taken off, is a file of `BepInEx/interop`. `Il2Cppmscorlib` and the `Il2CppInterop.*` assemblies keep their names.
-- In a mod: each reference to a game interop assembly loses the prefix; each type it holds loses it from its namespace (`Il2Cpp` becomes the global namespace, `Il2Cpp.X` becomes `X`, `Il2CppX` becomes `X`); `Il2CppSystem` keeps it. The `System.Type` arguments of custom attributes (`[HarmonyPatch(typeof(Il2Cpp.X), ...)]`), stored as names, are rewritten the same way.
+- A name is kept when BepInEx's interop already has it, and loses its `Il2Cpp` prefix only otherwise. Some prefixed names exist on both sides: the `Il2Cppmscorlib` and `Il2CppSystem` assemblies, the namespaces `Il2CppSystem`, `Il2CppMono.*` and `Il2CppMicrosoft.*` (`Il2CppMicrosoft.CodeAnalysis` is in 22 assemblies of each interop, `Assembly-CSharp` among them).
+- An assembly reference: kept when `BepInEx/interop` has a file of that name; otherwise renamed when the name without its prefix is one (`Il2CppFMODUnity` becomes `FMODUnity`); otherwise left alone (`System.*`, `MelonLoader`, `0Harmony`, `Il2CppInterop.*`).
+- A type reference into an assembly of `BepInEx/interop`, renamed or not (`Assembly-CSharp` and `Unity.*` keep their names but not their types' namespaces): kept when that assembly defines its full name; otherwise its namespace loses the prefix (`Il2Cpp` becomes the global namespace, `Il2Cpp.X` becomes `X`, `Il2CppX` becomes `X`) when that names a type there; otherwise left alone, and reported as missing.
+- A nested type reference carries no namespace: only its outermost type is renamed. A generic instantiation is a signature over type references, renamed through them.
+- The `System.Type` arguments of custom attributes (`[HarmonyPatch(typeof(Il2Cpp.X), ...)]`) are stored as assembly-qualified names (`Il2CppFMODUnity.RuntimeManager, Il2CppFMODUnity, Version=...`): the type, its assembly, its generic arguments and its nested types follow the same rules.
 - Rewriting takes a few tens of milliseconds a mod, at load: no cache on disk.
 
 ## Evidence
 
-- Offline, the 13 mods of `docs/mod-inventory.md` rewritten then resolved against `BepInEx/interop`: 12 resolve every type and member reference; 5 references of the 9 000 or so fail, and they exist in MelonLoader's interop no more than in BepInEx's (members removed or renamed by a game update since those mods were built). 3 to 114 ms a mod, the first one carrying the JIT's start.
+- Offline, the 13 mods of `docs/mod-inventory.md` rewritten then resolved against `BepInEx/interop`: 11 resolve every type and member reference; of the 9 318 references of the 13 (type and member reference tables, every scope), 5 fail, a type and four members that MelonLoader's interop lacks as much as BepInEx's (removed or renamed by a game update since WetWorld and OverTheHillUnlimited were built). 3 to 114 ms a mod, the first one carrying the JIT's start.
 - In the game, under BepInEx alone: a probe built against MelonLoader's interop was rewritten in 43 ms, loaded, reached `MainMenuMusicManager` and `FMODUnity.RuntimeManager` through Il2CppInterop (it references 1.5.1.0 and ran on BepInEx's 1.5.3.0), and its `[HarmonyPatch]` postfix on `MainMenuMusicManager.Awake` ran in the main menu.
 
 ## Limits
