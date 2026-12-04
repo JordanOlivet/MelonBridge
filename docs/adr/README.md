@@ -19,3 +19,4 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | [008](008-melonlogger-on-bepinex-log.md) | MelonLogger writes to BepInEx's log, one source per section | 2026-12-04 | active |
 | [009](009-melonpreferences-with-tomlet.md) | MelonPreferences in MelonLoader's file, with MelonLoader's TOML library | 2026-12-04 | active |
 | [010](010-harmony-instance-and-automatic-patching.md) | One Harmony instance per melon, and MelonLoader's automatic patching | 2026-12-04 | active |
+| [011](011-native-hooks-with-dobby.md) | NativeHook attaches through the Dobby that BepInEx ships | 2026-12-04 | active |
