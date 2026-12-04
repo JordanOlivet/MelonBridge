@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Reflection;
+using System.Threading;
 
 namespace MelonLoader;
 
@@ -18,8 +19,11 @@ public abstract class MelonBase
     private HarmonyLib.Harmony? harmony;
 
     /// The melon's Harmony instance, with MelonLoader's id. Created on first use rather than at registration:
-    /// the bridge's tests run on a runtime where HarmonyX cannot be constructed.
-    public HarmonyLib.Harmony HarmonyInstance => harmony ??= new HarmonyLib.Harmony($"{GetType().Assembly.FullName}:{Info.Name}");
+    /// the bridge's tests run on a runtime where HarmonyX cannot be constructed. Once, even from two threads.
+    public HarmonyLib.Harmony HarmonyInstance => LazyInitializer.EnsureInitialized(ref harmony, () => new HarmonyLib.Harmony(HarmonyId));
+
+    /// MelonLoader 0.7.3's id: the assembly's full name and the melon's name.
+    internal string HarmonyId => $"{GetType().Assembly.FullName}:{Info.Name}";
 
     public virtual void OnInitializeMelon()
     {
