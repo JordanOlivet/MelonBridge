@@ -1,0 +1,2 @@
+Two inventoried mods, DynamicWeather and GunthersPlus, detour native functions with MelonLoader's `NativeHook<T>`: they give it the target's address and a function pointer to their detour, call `Attach`, check `IsHooked`, and call the original through `Trampoline` or `TrampolineHandle`. MelonLoader 0.7.3 attaches with Dobby (read on GitHub: `NativeUtils/NativeHooks.cs`, `InternalUtils/BootstrapInterop.cs`, the bootstrap's `Exports.cs`).
+56:[Info   :MelonBridge] Native hooks through C:\Program Files (x86)\Steam\steamapps\common\over the hill\BepInEx\core\dobby.dll
