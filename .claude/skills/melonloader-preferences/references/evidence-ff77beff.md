@@ -1,0 +1,1 @@
+MelonLogger.Msg("Preferences Saved!"); (grep de MelonLoader 0.7.3) ; [Info   :MelonLoader] MelonPreferences Saved to C:\Program Files (x86)\Steam\steamapps\common\over the hill\UserData\MelonPreferences.cfg ; 103:[Info   :OTHCarStats] MelonPreferences Saved to C:\Program Files (x86)\Steam\steamapps\common\over the hill\UserData\MelonPreferences.cfg
