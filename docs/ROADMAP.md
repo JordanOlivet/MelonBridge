@@ -2,7 +2,15 @@
 
 The one ordered list of the planned work; the rule is in the common process rules, "Roadmap". States: `[ ]` todo, `[~]` in progress, `[x]` done and verified, `[-]` dropped (with the reason).
 
-## v0.1.0
+## Not scheduled
+
+- [ ] R-12 OverTheHillUnlimited runs in Over the Hill, at its next update (disabled by the user: it crashed the game in some cases)
+
+## Dropped
+
+## Released
+
+## v0.1.0 (2026-12-04, tag v0.1.0)
 
 - [x] R-1 Repository bootstrap: docs, check, CI, plugin skeleton
 - [x] R-2 Inventory of the wanted MelonLoader mods and the MelonLoader API each one calls
@@ -20,13 +28,3 @@ The one ordered list of the planned work; the rule is in the common process rule
 - [x] R-10 `build.bat`: the Release build and the four DLLs the game needs in `output/` (PR #8)
 - [x] R-11 A log line for each preferences file saved (PR #9)
 - [x] R-8 The 12 enabled mods of `docs/mod-inventory.md` run in Over the Hill (journal `2026-12-04-r8-play.md`)
-
-## Not scheduled
-
-- [ ] R-12 OverTheHillUnlimited runs in Over the Hill, at its next update (disabled by the user: it crashed the game in some cases)
-
-## Dropped
-
-## Released
-
-None yet.
