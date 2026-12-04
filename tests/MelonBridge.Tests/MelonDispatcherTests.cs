@@ -41,8 +41,30 @@ public class MelonDispatcherTests
     }
 
     [Fact]
+    public void A_failing_callback_reaches_the_error_subscribers_as_under_MelonLoader()
+    {
+        SectionLogs.Connect();
+        var (melon, _, dispatcher) = Loaded();
+        melon.GetType().GetProperty("ThrowOnUpdate")!.SetValue(melon, true);
+        var seen = new List<string>();
+        void OnError(string? section, string text) => seen.Add($"{section}: {text.Split(Environment.NewLine)[0]}");
+        MelonLogger.ErrorCallbackHandler += OnError;
+        try
+        {
+            dispatcher.Update();
+        }
+        finally
+        {
+            MelonLogger.ErrorCallbackHandler -= OnError;
+        }
+
+        Assert.Equal(new[] { "Test_Mod: OnUpdate threw: System.InvalidOperationException: planted update failure" }, seen);
+    }
+
+    [Fact]
     public void A_melon_that_throws_does_not_stop_the_others()
     {
+        SectionLogs.Connect();
         var log = new ListLog();
         var loader = new ModLoader(new FakeCatalog(), Modules.ResolverOverTestOutput(), log, new GameIdentity("Funselektor", "over the hill"));
         var bytes = File.ReadAllBytes(Modules.TestModPath);

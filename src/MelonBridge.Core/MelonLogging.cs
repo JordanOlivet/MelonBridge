@@ -15,7 +15,8 @@ public static class MelonLogging
     private sealed class SectionSink : ILogSink
     {
         private readonly Func<string, ILoaderLog> sourceFor;
-        private readonly ConcurrentDictionary<string, ILoaderLog> sources = new(StringComparer.Ordinal);
+        // Lazy: two threads logging a new section at once must not create two sources of one name.
+        private readonly ConcurrentDictionary<string, Lazy<ILoaderLog>> sources = new(StringComparer.Ordinal);
 
         public SectionSink(Func<string, ILoaderLog> sourceFor)
         {
@@ -28,6 +29,7 @@ public static class MelonLogging
 
         public void Error(string? section, string text) => Source(section).LogError(text);
 
-        private ILoaderLog Source(string? section) => sources.GetOrAdd(section ?? UnsectionedSource, sourceFor);
+        private ILoaderLog Source(string? section) =>
+            sources.GetOrAdd(section ?? UnsectionedSource, name => new Lazy<ILoaderLog>(() => sourceFor(name))).Value;
     }
 }
