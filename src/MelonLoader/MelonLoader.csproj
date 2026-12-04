@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <!-- The mods reference an assembly named MelonLoader, version 0.7.3.0, without a public key (ADR-001, ADR-006). -->
+    <AssemblyName>MelonLoader</AssemblyName>
+    <RootNamespace>MelonLoader</RootNamespace>
+    <Version>0.7.3</Version>
+    <!-- The API keeps MelonLoader's names and signatures, which the analyzers' naming and design rules would change. -->
+    <NoWarn>$(NoWarn);CA1707;CA1716;CA1711;CA1019;CA1000</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="MelonBridge.Core" />
+    <InternalsVisibleTo Include="MelonBridge.Tests" />
+  </ItemGroup>
+
+</Project>

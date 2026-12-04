@@ -43,6 +43,8 @@ STEPS: list[tuple[str, list[str]]] = [
     ("Python tests", PYTEST),
     # The .NET analyzers run in the compilation, their warnings as errors (Directory.Build.props).
     ("C# build and analysis", ["dotnet", "build", "MelonBridge.slnx", "-c", "Release", "--nologo"]),
+    # The unit and integration tests; the benchmark is run on demand (CLAUDE.md, "Hot paths").
+    ("C# tests", ["dotnet", "test", "MelonBridge.slnx", "-c", "Release", "--no-build", "--nologo", "--filter", "Category!=Benchmark"]),
 ]
 
 

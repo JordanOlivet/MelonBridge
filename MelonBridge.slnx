@@ -1,3 +1,7 @@
 <Solution>
   <Project Path="src/MelonBridge/MelonBridge.csproj" />
+  <Project Path="src/MelonBridge.Core/MelonBridge.Core.csproj" />
+  <Project Path="src/MelonLoader/MelonLoader.csproj" />
+  <Project Path="tests/MelonBridge.TestMod/MelonBridge.TestMod.csproj" />
+  <Project Path="tests/MelonBridge.Tests/MelonBridge.Tests.csproj" />
 </Solution>

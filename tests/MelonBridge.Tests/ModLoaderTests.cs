@@ -1,0 +1,98 @@
+using System;
+using System.IO;
+using System.Linq;
+using MelonBridge.Core;
+using MelonLoader;
+using Mono.Cecil;
+using Mono.Cecil.Cil;
+using Xunit;
+
+namespace MelonBridge.Tests;
+
+/// Integration: the loader loads a mod built against the bridge's MelonLoader API, from its bytes.
+public class ModLoaderTests
+{
+    private static readonly GameIdentity OverTheHill = new("Funselektor", "over the hill");
+
+    private static (MelonMod? Melon, ListLog Log) Load(byte[] bytes, GameIdentity game)
+    {
+        var log = new ListLog();
+        var loader = new ModLoader(new FakeCatalog(), Modules.ResolverOverTestOutput(), log, game);
+        return (loader.Load(new[] { new ModFile("MelonBridge.TestMod.dll", bytes) }).SingleOrDefault(), log);
+    }
+
+    private static byte[] TestModBytes() => File.ReadAllBytes(Modules.TestModPath);
+
+    private static byte[] Edited(Action<ModuleDefinition> edit)
+    {
+        using var module = ModuleDefinition.ReadModule(Modules.TestModPath, new ReaderParameters { AssemblyResolver = Modules.ResolverOverTestOutput() });
+        edit(module);
+        return Modules.Bytes(module);
+    }
+
+    [Fact]
+    public void A_mod_for_this_game_is_created_registered_and_given_its_info()
+    {
+        var (melon, log) = Load(TestModBytes(), OverTheHill);
+
+        Assert.NotNull(melon);
+        Assert.Equal("MelonBridge.TestMod.TestMod", melon!.GetType().FullName);
+        Assert.Equal(("Test Mod", "1.2.3", "MelonBridge"), (melon.Info.Name, melon.Info.Version, melon.Info.Author));
+        Assert.Contains(melon, MelonMod.RegisteredMelons);
+        Assert.Contains(log.Lines, line => line == "info: MelonBridge.TestMod.dll: Test Mod 1.2.3 by MelonBridge loaded");
+    }
+
+    [Fact]
+    public void A_mod_for_another_game_is_skipped()
+    {
+        var (melon, log) = Load(TestModBytes(), new GameIdentity("Someone", "another game"));
+
+        Assert.Null(melon);
+        Assert.Contains(log.Lines, line => line.StartsWith("warning: MelonBridge.TestMod.dll: Test Mod is written for Funselektor/over the hill, not Someone/another game", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_mod_that_calls_a_MelonLoader_member_the_bridge_lacks_is_not_loaded_and_the_member_is_named()
+    {
+        var bytes = Edited(module =>
+        {
+            var melonLoader = module.AssemblyReferences.Single(reference => reference.Name == "MelonLoader");
+            var msg = new MethodReference("Msg", module.TypeSystem.Void, new TypeReference("MelonLoader", "MelonLogger", module, melonLoader));
+            msg.Parameters.Add(new ParameterDefinition(module.TypeSystem.String));
+            var initialize = module.Types.Single(type => type.Name == "TestMod").Methods.Single(method => method.Name == "OnInitializeMelon");
+            var il = initialize.Body.GetILProcessor();
+            il.InsertBefore(initialize.Body.Instructions[0], il.Create(OpCodes.Call, msg));
+            il.InsertBefore(initialize.Body.Instructions[0], il.Create(OpCodes.Ldnull));
+        });
+
+        var (melon, log) = Load(bytes, OverTheHill);
+
+        Assert.Null(melon);
+        Assert.Contains(log.Lines, line => line.StartsWith("error: MelonBridge.TestMod.dll: not loaded, MelonBridge lacks 2 MelonLoader member(s): [MelonLoader] MelonLoader.MelonLogger", StringComparison.Ordinal)
+            && line.Contains("MelonLoader.MelonLogger::Msg(System.String)", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_file_that_is_not_a_melon_is_skipped()
+    {
+        var bytes = Edited(module =>
+        {
+            var info = module.Assembly.CustomAttributes.Single(attribute => attribute.AttributeType.Name == nameof(MelonInfoAttribute));
+            module.Assembly.CustomAttributes.Remove(info);
+        });
+
+        var (melon, log) = Load(bytes, OverTheHill);
+
+        Assert.Null(melon);
+        Assert.Contains("info: MelonBridge.TestMod.dll: no MelonInfo attribute, not a melon, skipped", log.Lines);
+    }
+
+    [Fact]
+    public void A_file_that_is_not_an_assembly_is_skipped()
+    {
+        var (melon, log) = Load(new byte[] { 1, 2, 3 }, OverTheHill);
+
+        Assert.Null(melon);
+        Assert.Contains(log.Lines, line => line.StartsWith("warning: MelonBridge.TestMod.dll: not a .NET assembly, skipped", StringComparison.Ordinal));
+    }
+}
