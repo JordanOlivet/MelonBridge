@@ -7,11 +7,12 @@ The one ordered list of the planned work; the rule is in the common process rule
 - [x] R-1 Repository bootstrap: docs, check, CI, plugin skeleton
 - [x] R-2 Inventory of the wanted MelonLoader mods and the MelonLoader API each one calls
 - [ ] R-3 Spike: run a mod built against MelonLoader's interop (`Il2Cpp` prefixes) on BepInEx's interop, and decide how (ADR)
-- [ ] R-4 Loader: find the mods in a folder, read `MelonInfo` and `MelonGame`, create them, run their lifecycle callbacks
-- [ ] R-5 `MelonLogger` and `LoggerInstance` on BepInEx's log
-- [ ] R-6 `MelonPreferences`
-- [ ] R-7 Harmony instance, `ClassInjector`, `MelonEvents`, `MelonEnvironment`
-- [ ] R-8 OTHImprovedEngineSounds and OverTheHillUnlimited run in Over the Hill
+- [ ] R-4 Loader: find the mods in a folder, read `MelonInfo` and `MelonGame`, create them, run their lifecycle callbacks; `MelonBase.Info`, `RegisteredMelons`
+- [ ] R-5 `MelonLogger` and `LoggerInstance` on BepInEx's log, with the logger's callback handlers
+- [ ] R-6 `MelonPreferences`, with `OnEntryValueChanged` (`MelonEvent`)
+- [ ] R-7 Harmony instance and automatic patching of each mod (`HarmonyDontPatchAll`), `MelonEnvironment`
+- [ ] R-9 `NativeHook<T>` on BepInEx's native detours
+- [ ] R-8 The 13 mods of `docs/mod-inventory.md` run in Over the Hill
 
 ## Not scheduled
 
