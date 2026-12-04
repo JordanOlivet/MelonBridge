@@ -29,6 +29,16 @@ public class ReferenceCheckerTests
         msg.Parameters.Add(new ParameterDefinition(mod.TypeSystem.String));
         il.Emit(OpCodes.Ldnull);
         il.Emit(OpCodes.Call, msg);
+        // int[,]::Get is provided by the runtime, not defined anywhere: it is not missing.
+        var matrix = new ArrayType(mod.TypeSystem.Int32, 2);
+        var get = new MethodReference("Get", mod.TypeSystem.Int32, matrix) { HasThis = true };
+        get.Parameters.Add(new ParameterDefinition(mod.TypeSystem.Int32));
+        get.Parameters.Add(new ParameterDefinition(mod.TypeSystem.Int32));
+        il.Emit(OpCodes.Ldnull);
+        il.Emit(OpCodes.Ldc_I4_0);
+        il.Emit(OpCodes.Ldc_I4_0);
+        il.Emit(OpCodes.Call, get);
+        il.Emit(OpCodes.Pop);
         il.Emit(OpCodes.Ret);
 
         var missing = ReferenceChecker.FindMissing(Modules.RoundTrip(mod, Modules.ResolverOverTestOutput()));

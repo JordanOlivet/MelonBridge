@@ -103,7 +103,7 @@ public class InteropNameRewriterTests
     {
         RewrittenMod(out var counts);
         // Assemblies: Il2CppFMODUnity. Types: RuntimeManager, CarController, Garage. Attribute types: one.
-        Assert.Equal(new RewriteCounts(1, 3, 1), counts);
+        Assert.Equal((1, 3, 1, 0), (counts.AssemblyReferences, counts.TypeReferences, counts.AttributeTypes, counts.UnparsedAttributes.Count));
     }
 
     [Theory]

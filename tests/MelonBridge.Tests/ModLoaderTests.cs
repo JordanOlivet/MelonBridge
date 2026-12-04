@@ -73,6 +73,56 @@ public class ModLoaderTests
     }
 
     [Fact]
+    public void A_mod_that_fails_while_loading_does_not_stop_the_next_one()
+    {
+        // MelonInfo names a melon type that does not exist: reading the attribute throws once the assembly is loaded.
+        var broken = Edited(module =>
+        {
+            var info = module.Assembly.CustomAttributes.Single(attribute => attribute.AttributeType.Name == nameof(MelonInfoAttribute));
+            var argument = info.ConstructorArguments[0];
+            info.ConstructorArguments[0] = new CustomAttributeArgument(argument.Type, new TypeReference("Nowhere", "Missing", module, module.TypeSystem.CoreLibrary));
+            module.Assembly.Name.Name = "BrokenMod";
+        });
+        var log = new ListLog();
+        var loader = new ModLoader(new FakeCatalog(), Modules.ResolverOverTestOutput(), log, OverTheHill);
+
+        var melons = loader.Load(new[] { new ModFile("Broken.dll", broken), new ModFile("MelonBridge.TestMod.dll", TestModBytes()) });
+
+        Assert.Single(melons);
+        Assert.Contains(log.Lines, line => line.StartsWith("error: Broken.dll: loading failed, skipped:", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_mod_missing_a_game_member_loads_with_a_warning_that_names_it()
+    {
+        var bytes = Edited(module =>
+        {
+            var removed = new MethodReference("RemovedByAnUpdate", module.TypeSystem.Void, module.TypeSystem.String);
+            var update = module.Types.Single(type => type.Name == "TestMod").Methods.Single(method => method.Name == "OnLateInitializeMelon");
+            var il = update.Body.GetILProcessor();
+            il.InsertBefore(update.Body.Instructions[0], il.Create(OpCodes.Call, removed));
+        });
+
+        var (melon, log) = Load(bytes, OverTheHill);
+
+        Assert.NotNull(melon);
+        Assert.Contains(log.Lines, line => line.StartsWith("warning: MelonBridge.TestMod.dll: 1 reference(s) missing outside MelonLoader", StringComparison.Ordinal)
+            && line.Contains("System.String::RemovedByAnUpdate()", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_second_melon_with_the_same_name_and_author_is_skipped_as_MelonLoader_does()
+    {
+        var log = new ListLog();
+        var loader = new ModLoader(new FakeCatalog(), Modules.ResolverOverTestOutput(), log, OverTheHill);
+
+        var melons = loader.Load(new[] { new ModFile("First.dll", TestModBytes()), new ModFile("Second.dll", TestModBytes()) });
+
+        Assert.Single(melons);
+        Assert.Contains("warning: Second.dll: Test Mod by MelonBridge is already loaded from First.dll: skipped", log.Lines);
+    }
+
+    [Fact]
     public void A_file_that_is_not_a_melon_is_skipped()
     {
         var bytes = Edited(module =>
