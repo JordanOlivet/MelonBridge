@@ -13,3 +13,4 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | [002](002-platform-and-build.md) | C# on net6.0, BepInEx 6 be.788 from NuGet, no game or mod files in the repository | 2026-12-04 | active |
 | [003](003-check-and-static-analysis.md) | The check: one Python script, .NET analyzers as errors, ruff | 2026-12-04 | active |
 | [004](004-mod-metadata-reading.md) | Read the mods' metadata with dnfile, test the tools with pytest | 2026-12-04 | active |
+| [005](005-rewrite-interop-names-on-load.md) | Rewrite MelonLoader's interop names to BepInEx's when loading a mod | 2026-12-04 | active |
