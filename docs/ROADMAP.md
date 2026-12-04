@@ -17,6 +17,7 @@ The one ordered list of the planned work; the rule is in the common process rule
 - [x] R-6 `MelonPreferences`, with `OnEntryValueChanged` (`MelonEvent`)
 - [x] R-7 Harmony instance and automatic patching of each mod (`HarmonyDontPatchAll`), `MelonEnvironment`
 - [x] R-9 `NativeHook<T>` on BepInEx's native detours
+- [x] R-10 `build.bat`: the Release build and the four DLLs the game needs in `output/` (PR #8)
 - [ ] R-8 The 13 mods of `docs/mod-inventory.md` run in Over the Hill
 
 ## Not scheduled
