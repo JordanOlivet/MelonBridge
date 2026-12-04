@@ -18,6 +18,9 @@ public static class ReferenceChecker
         }
         foreach (var member in module.GetMemberReferences())
         {
+            // A multi-dimensional array's Get, Set, Address and constructor are provided by the runtime.
+            if (member.DeclaringType is ArrayType)
+                continue;
             if (!Resolves(member.Resolve))
                 missing.Add(new MissingReference(AssemblyOf(member.DeclaringType), member.FullName));
         }

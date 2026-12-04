@@ -41,6 +41,20 @@ public class MelonDispatcherTests
     }
 
     [Fact]
+    public void A_melon_that_throws_does_not_stop_the_others()
+    {
+        var log = new ListLog();
+        var loader = new ModLoader(new FakeCatalog(), Modules.ResolverOverTestOutput(), log, new GameIdentity("Funselektor", "over the hill"));
+        var bytes = File.ReadAllBytes(Modules.TestModPath);
+        var melons = new[] { loader.Load(new[] { new ModFile("A.dll", bytes) }).Single(), loader.Load(new[] { new ModFile("B.dll", bytes) }).Single() };
+        melons[0].GetType().GetProperty("ThrowOnUpdate")!.SetValue(melons[0], true);
+
+        new MelonDispatcher(melons, log).Update();
+
+        Assert.Equal(new[] { "OnUpdate" }, Calls(melons[1]));
+    }
+
+    [Fact]
     public void Only_the_melons_that_override_a_callback_are_called()
     {
         var (_, _, dispatcher) = Loaded();

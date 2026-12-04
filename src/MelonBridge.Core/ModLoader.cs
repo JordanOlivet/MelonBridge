@@ -37,11 +37,34 @@ public sealed class ModLoader
     public IReadOnlyList<MelonMod> Load(IEnumerable<ModFile> files)
     {
         var melons = new List<MelonMod>();
+        var loadedFrom = new Dictionary<(string Name, string Author), string>();
         foreach (var file in files)
         {
-            var melon = LoadOne(file);
-            if (melon != null)
-                melons.Add(melon);
+            MelonMod? melon;
+            try
+            {
+                melon = LoadOne(file);
+            }
+            catch (Exception error)
+            {
+                // A mod's metadata and types may fail in many ways (an attribute naming a type the game lost,
+                // an assembly that does not load); one mod's failure must not stop the others.
+                log.LogError($"{file.Name}: loading failed, skipped: {error}");
+                continue;
+            }
+            if (melon == null)
+                continue;
+            // MelonLoader refuses a second melon with the same name and author.
+            var identity = (melon.Info.Name, melon.Info.Author);
+            if (loadedFrom.TryGetValue(identity, out var first))
+            {
+                log.LogWarning($"{file.Name}: {melon.Info.Name} by {melon.Info.Author} is already loaded from {first}: skipped");
+                continue;
+            }
+            loadedFrom[identity] = file.Name;
+            melon.Register();
+            log.LogInfo($"{file.Name}: {melon.Info.Name} {melon.Info.Version} by {melon.Info.Author} loaded");
+            melons.Add(melon);
         }
         log.LogInfo($"{melons.Count} mod(s) loaded");
         return melons;
@@ -68,6 +91,8 @@ public sealed class ModLoader
                 return null;
             }
             var counts = rewriter.Rewrite(module);
+            if (counts.UnparsedAttributes.Count > 0)
+                log.LogWarning($"{file.Name}: {counts.UnparsedAttributes.Count} attribute(s) could not be read, the type names they hold are not rewritten: {string.Join("; ", counts.UnparsedAttributes)}");
             if (!PassesCheck(file.Name, module))
                 return null;
             using var output = new MemoryStream();
@@ -116,8 +141,7 @@ public sealed class ModLoader
             log.LogError($"{fileName}: creating {info.SystemType.FullName} failed, skipped: {error}");
             return null;
         }
-        melon.Register(info);
-        log.LogInfo($"{fileName}: {info.Name} {info.Version} by {info.Author} loaded");
+        melon.Info = info;
         return melon;
     }
 
