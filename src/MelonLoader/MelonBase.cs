@@ -15,6 +15,12 @@ public abstract class MelonBase
     /// Created at registration, named after the melon, as in MelonLoader 0.7.3.
     public MelonLogger.Instance LoggerInstance { get; private set; } = null!;
 
+    private HarmonyLib.Harmony? harmony;
+
+    /// The melon's Harmony instance, with MelonLoader's id. Created on first use rather than at registration:
+    /// the bridge's tests run on a runtime where HarmonyX cannot be constructed.
+    public HarmonyLib.Harmony HarmonyInstance => harmony ??= new HarmonyLib.Harmony($"{GetType().Assembly.FullName}:{Info.Name}");
+
     public virtual void OnInitializeMelon()
     {
     }
