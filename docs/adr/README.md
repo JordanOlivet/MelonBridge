@@ -17,3 +17,4 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | [006](006-assemblies-and-loading.md) | Three assemblies, and how mods are loaded and called | 2026-12-04 | active |
 | [007](007-unity-compile-time-stubs.md) | Compile the plugin against our own stub of the Unity members it uses | 2026-12-04 | active |
 | [008](008-melonlogger-on-bepinex-log.md) | MelonLogger writes to BepInEx's log, one source per section | 2026-12-04 | active |
+| [009](009-melonpreferences-with-tomlet.md) | MelonPreferences in MelonLoader's file, with MelonLoader's TOML library | 2026-12-04 | active |
