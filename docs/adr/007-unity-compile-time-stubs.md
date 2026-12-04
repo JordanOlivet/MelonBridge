@@ -6,7 +6,7 @@ The plugin needs Unity: a component for the per-frame callbacks (a `MonoBehaviou
 
 ## Decision
 
-- `stubs/UnityEngine.CoreModule` is a project of ours that builds an assembly named `UnityEngine.CoreModule` holding only the signatures the plugin uses: `MonoBehaviour(IntPtr)`, `Application.companyName` and `productName`, the `Scene` struct with `buildIndex` and `name`, the `LoadSceneMode` enum. Its bodies throw: they never run.
+- `stubs/UnityEngine.CoreModule` is a project of ours that builds an assembly named `UnityEngine.CoreModule` holding only the signatures the plugin uses: `MonoBehaviour(IntPtr)`, `Application.companyName` and `productName`, the `Scene` struct with `buildIndex` and `name`. Its bodies throw: they never run.
 - The plugin references it without copying it. In the game, BepInEx's interop assembly of the same name is the one loaded, and each reference binds to its real member by name and signature.
 - A member joins the stub only when the plugin uses it, with the signature BepInEx's interop has for Unity 6000.0 (read from `BepInEx/interop` when it is added). The end-to-end run proves each one binds.
 

@@ -38,7 +38,7 @@ The per-frame dispatch of the mods' callbacks (`MelonDispatcher.Update`, `LateUp
 Three assemblies (ADR-006):
 
 - `src/MelonLoader`: the API the mods call, assembly `MelonLoader` 0.7.3.0. Only what an inventoried mod uses (`docs/mod-inventory.md`).
-- `src/MelonBridge.Core`: the loader, without BepInEx or Unity: `InteropNameRewriter` (ADR-005), `ReferenceChecker`, `ModLoader` (check, load, filter by `MelonGame`, create), `MelonDispatcher` (callbacks), `InteropDirectoryCatalog` (BepInEx's interop folder).
+- `src/MelonBridge.Core`: the loader, without BepInEx or Unity: `InteropNameRewriter` (ADR-005), `ReferenceChecker`, `ModLoader` (check, load, filter by `MelonGame`, skip duplicates, create; a failing file is skipped), `MelonDispatcher` (callbacks), `InteropDirectoryCatalog` (BepInEx's interop folder).
 - `src/MelonBridge`: the BepInEx plugin: `Plugin` reads `<game>/Mods` and runs the core; `UnityCallbacks`, a `MonoBehaviour` injected into IL2CPP, forwards Start, Update, LateUpdate, OnGUI and OnApplicationQuit; `SceneCallbacks` patches `SceneManager.Internal_SceneLoaded` and `Internal_SceneUnloaded`.
 - `stubs/UnityEngine.CoreModule`: compile-time signatures of the Unity members the plugin uses, never deployed (ADR-007).
 - `tests/MelonBridge.Tests` (net10.0) and `tests/MelonBridge.TestMod`, the fixture mod.
