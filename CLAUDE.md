@@ -15,11 +15,12 @@ uv run tools/check.py                         # check: file sizes, ADR numbers, 
 uv run tools/check.py --fix-whitespace        # repair what the white space step reports
 uv run tools/check.py --update-baseline       # after a file listed in ratchet-baseline.txt shrank
 dotnet build MelonBridge.slnx -c Release      # build: src/MelonBridge/bin/Release/net6.0/ holds MelonBridge.dll, MelonBridge.Core.dll, MelonLoader.dll
+build.bat                                     # the same build, then the four DLLs the game needs (Tomlet.dll included) gathered in output/, emptied first
 dotnet test MelonBridge.slnx -c Release --filter Category=Benchmark --logger "console;verbosity=detailed"   # the hot path's benchmark
 uv run tools/mod_inventory.py <Mods folder>   # the MelonLoader API the mods reference, from their metadata (docs/mod-inventory.md)
 ```
 
-Run: copy `MelonBridge.dll`, `MelonBridge.Core.dll`, `MelonLoader.dll` and `Tomlet.dll` (from `~/.nuget/packages/samboy063.tomlet/6.2.0/lib/net6.0/`; never the stub `UnityEngine.CoreModule.dll`, never `Mono.Cecil.dll`, which BepInEx has) to `<game>/BepInEx/plugins/MelonBridge/`, put the MelonLoader mods in `<game>/Mods`, turn MelonLoader off (`disable = true` in `<game>/UserData/Loader.cfg`) and launch the game; `<game>/BepInEx/LogOutput.log` shows `MelonBridge 0.1.0 loaded`, then a line per mod file and `N mod(s) loaded`. Over the Hill is `C:\Program Files (x86)\Steam\steamapps\common\over the hill`.
+Run: copy the four DLLs of `output/` (`build.bat`), or by hand `MelonBridge.dll`, `MelonBridge.Core.dll`, `MelonLoader.dll` and `Tomlet.dll` (from `~/.nuget/packages/samboy063.tomlet/6.2.0/lib/net6.0/`; never the stub `UnityEngine.CoreModule.dll`, never `Mono.Cecil.dll`, which BepInEx has) to `<game>/BepInEx/plugins/MelonBridge/`, put the MelonLoader mods in `<game>/Mods`, turn MelonLoader off (`disable = true` in `<game>/UserData/Loader.cfg`) and launch the game; `<game>/BepInEx/LogOutput.log` shows `MelonBridge 0.1.0 loaded`, then a line per mod file and `N mod(s) loaded`. Over the Hill is `C:\Program Files (x86)\Steam\steamapps\common\over the hill`.
 
 ## Test levels
 
@@ -42,6 +43,7 @@ Three assemblies (ADR-006):
 - `src/MelonBridge`: the BepInEx plugin: `Plugin` reads `<game>/Mods` and runs the core; `UnityCallbacks`, a `MonoBehaviour` injected into IL2CPP, forwards Start, Update, LateUpdate, OnGUI and OnApplicationQuit; `SceneCallbacks` patches `SceneManager.Internal_SceneLoaded` and `Internal_SceneUnloaded`; `Dobby` calls `BepInEx/core/dobby.dll`'s `DobbyHook` for `NativeHook`.
 - `stubs/UnityEngine.CoreModule`: compile-time signatures of the Unity members the plugin uses, never deployed (ADR-007).
 - `tests/MelonBridge.Tests` (net10.0) and `tests/MelonBridge.TestMod`, the fixture mod.
+- `build.bat`: the Release build and `output/`; Tomlet's version in it follows `src/MelonLoader/MelonLoader.csproj`.
 - `tools/check.py`: the check (ADR-003). `tools/mod_inventory.py`: reads the mods' metadata for `docs/mod-inventory.md`.
 
 ## Departures from the global rules
