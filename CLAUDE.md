@@ -11,7 +11,7 @@ Read first, in order: `docs/STATUS.md`, `docs/ROADMAP.md`, `docs/adr/README.md`,
 ## Commands
 
 ```sh
-uv run tools/check.py                         # check: file sizes, ADR numbers, white space, roadmap, ruff, C# build with analyzers (before each commit; CI runs it)
+uv run tools/check.py                         # check: file sizes, ADR numbers, white space, roadmap, ruff, the tools' pytest, C# build with analyzers (before each commit; CI runs it)
 uv run tools/check.py --fix-whitespace        # repair what the white space step reports
 uv run tools/check.py --update-baseline       # after a file listed in ratchet-baseline.txt shrank
 dotnet build MelonBridge.slnx -c Release      # build: src/MelonBridge/bin/Release/net6.0/MelonBridge.dll
@@ -24,7 +24,7 @@ Run: copy `MelonBridge.dll` to `<game>/BepInEx/plugins/` and launch the game; `<
 
 | Level | Command | Runs in CI |
 |-------|---------|------------|
-| unit | absent for now: the bridge has no logic yet. The first logic (R-4) brings an xUnit project, run by `dotnet test` in the check. | not yet |
+| unit | the tools: `tools/test_*.py`, run by pytest in the check. The bridge: absent for now, it has no logic yet; the first logic (R-4) brings an xUnit project, run by `dotnet test` in the check. | the tools: yes, in the check |
 | integration | absent for now: it will load test mods built against the bridge's MelonLoader API, outside the game. Comes with R-4. | not yet |
 | end-to-end | manual: install the plugin and the mods in Over the Hill, launch, read `BepInEx/LogOutput.log`. | no: needs the game, a window and a GPU |
 
@@ -40,7 +40,7 @@ The per-frame dispatch of the mods' callbacks (`OnUpdate` and the like), once it
 
 ## Departures from the global rules
 
-- No unit or integration test yet: there is no logic to test; both come with R-4.
+- No unit or integration test of the bridge yet: there is no logic to test; both come with R-4.
 - The first commits went straight to `main`, with the user's agreement: an empty repository had nothing to review against.
 
 ## Gotchas

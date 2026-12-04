@@ -31,6 +31,8 @@ SOURCE_PATHSPECS = ["*.cs", "*.py", "*.ps1"]
 WHITESPACE_PATHSPECS = [*SOURCE_PATHSPECS, "*.csproj", "*.props", "*.slnx", "*.json", "*.config", "*.yml", "*.toml"]
 # Pinned: a newer ruff can add rules that fail the check.
 RUFF = ["uvx", "ruff@0.17.6"]
+# The tools' unit tests, with the dependency of the tool they test.
+PYTEST = ["uvx", "--with", "dnfile==0.15.1", "pytest@8.3.4", "-q", "-p", "no:cacheprovider", "tools"]
 
 STEPS: list[tuple[str, list[str]]] = [
     ("file sizes", [*RATCHET, "sizes", "--baseline", BASELINE, *SOURCE_PATHSPECS]),
@@ -38,6 +40,7 @@ STEPS: list[tuple[str, list[str]]] = [
     ("white space", [*RATCHET, "whitespace", *WHITESPACE_PATHSPECS]),
     ("roadmap", [*RATCHET, "roadmap", "docs/ROADMAP.md"]),
     ("Python analysis", [*RUFF, "check", "."]),
+    ("Python tests", PYTEST),
     # The .NET analyzers run in the compilation, their warnings as errors (Directory.Build.props).
     ("C# build and analysis", ["dotnet", "build", "MelonBridge.slnx", "-c", "Release", "--nologo"]),
 ]
