@@ -14,6 +14,7 @@ public static class MelonPreferences
 
     private static readonly List<PreferencesFile> Files = new();
 
+    // Before the bridge opens the file: nothing is read or written.
     internal static PreferencesFile DefaultFile { get; private set; } = new(string.Empty) { WasError = true };
 
     public static MelonPreferences_Category CreateCategory(string identifier) => CreateCategory(identifier, null);
@@ -43,26 +44,35 @@ public static class MelonPreferences
             file.Save();
     }
 
-    /// Called by the bridge once, before any mod loads.
-    internal static void Initialize(string defaultFilePath)
+    /// Called by the bridge once, before any mod loads. True when the file was read (or does not exist yet).
+    internal static bool Initialize(string defaultFilePath)
     {
         Categories.Clear();
         Files.Clear();
         DefaultFile = new PreferencesFile(defaultFilePath);
-        Load(DefaultFile);
+        return Load(DefaultFile);
     }
 
-    internal static bool IsDefaultPath(string path) => string.Equals(Path.GetFullPath(path), Path.GetFullPath(DefaultFile.Path), StringComparison.OrdinalIgnoreCase);
+    internal static bool IsDefaultPath(string path) => DefaultFile.Path.Length > 0 && SamePath(path, DefaultFile.Path);
 
     internal static PreferencesFile FileFor(string path)
     {
-        var existing = Files.FirstOrDefault(file => string.Equals(Path.GetFullPath(file.Path), Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase));
+        var existing = Files.FirstOrDefault(file => SamePath(file.Path, path));
         if (existing != null)
             return existing;
         var file = new PreferencesFile(path);
         Files.Add(file);
         return file;
     }
+
+    /// A file no category points to any more is not written at quit, as in MelonLoader.
+    internal static void ReleaseIfUnused(PreferencesFile file)
+    {
+        if (!Categories.Any(category => category.OwnFile == file))
+            Files.Remove(file);
+    }
+
+    private static bool SamePath(string left, string right) => string.Equals(Path.GetFullPath(left), Path.GetFullPath(right), StringComparison.OrdinalIgnoreCase);
 
     internal static void LoadFileAndRefreshCategories(PreferencesFile file, bool printmsg)
     {

@@ -38,8 +38,8 @@ public sealed class Plugin : BasePlugin
         var interop = Path.Combine(Paths.BepInExRootPath, "interop");
         MelonLogging.Connect(section => new BepInExLog(Logger.CreateLogSource(section)));
         var preferences = Path.Combine(Paths.GameRootPath, UserDataFolder, PreferencesFile);
-        Preferences.Open(preferences);
-        Log.LogInfo($"Preferences read from {preferences}");
+        if (Preferences.Open(preferences))
+            Log.LogInfo($"Preferences read from {preferences}");
         Log.LogInfo($"Loading MelonLoader mods from {modsDirectory} for {game.Developer}/{game.Name}");
         IReadOnlyList<MelonLoader.MelonMod> melons;
         using (var resolver = Resolver(interop, modsDirectory))

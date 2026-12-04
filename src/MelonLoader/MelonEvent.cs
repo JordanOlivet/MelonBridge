@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace MelonLoader;
 
@@ -14,6 +13,9 @@ public abstract class MelonEventBase<T>
     {
         lock (subscriptions)
         {
+            // MelonLoader keeps one subscription per handler.
+            if (subscriptions.Exists(subscription => subscription.Action.Equals(action)))
+                return;
             // Before the first of higher priority value: equal priorities keep the order of subscription.
             var index = subscriptions.FindIndex(subscription => subscription.Priority > priority);
             subscriptions.Insert(index < 0 ? subscriptions.Count : index, new Subscription(action, priority, unsubscribeOnFirstInvocation));

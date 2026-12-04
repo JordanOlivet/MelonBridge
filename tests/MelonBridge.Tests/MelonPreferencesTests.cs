@@ -176,6 +176,149 @@ public sealed class MelonPreferencesTests : IDisposable
     }
 
     [Fact]
+    public void A_null_value_is_left_out_and_does_not_stop_the_save()
+    {
+        Open();
+        var category = MelonPreferences.CreateCategory("Car Stats");
+        category.CreateEntry<string?>("Label", "a").Value = null;
+        category.CreateEntry("Scale", 2);
+
+        MelonPreferences.Save();
+
+        var saved = File.ReadAllText(DefaultFile);
+        Assert.Contains("Scale = 2", saved, StringComparison.Ordinal);
+        Assert.DoesNotContain("Label", saved, StringComparison.Ordinal);
+        Assert.DoesNotContain(logs.Lines, line => line.Contains("could not be written", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_file_that_cannot_be_written_costs_only_itself_and_is_reported()
+    {
+        Open("[Elevation]\n\"Scale\" = 7\n");
+        var own = Path.Combine(directory, "UserData", "Own.cfg");
+        var own_category = MelonPreferences.CreateCategory("Own");
+        own_category.SetFilePath(own);
+        own_category.CreateEntry("Kept", 1);
+        MelonPreferences.CreateCategory("Elevation").CreateEntry("Scale", 1);
+        File.SetAttributes(DefaultFile, FileAttributes.ReadOnly);
+        try
+        {
+            MelonPreferences.Save();
+            own_category.SaveToFile(false);
+            MelonPreferences.CreateCategory("Elevation").SaveToFile(true);
+        }
+        finally
+        {
+            File.SetAttributes(DefaultFile, FileAttributes.Normal);
+        }
+
+        Assert.Contains("Kept = 1", File.ReadAllText(own), StringComparison.Ordinal);
+        Assert.Contains(logs.Lines, line => line.Contains($"Preferences could not be written to {DefaultFile}", StringComparison.Ordinal));
+        Assert.DoesNotContain(logs.Lines, line => line.Contains($"MelonPreferences Saved to {DefaultFile}", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_file_no_category_uses_any_more_is_not_written()
+    {
+        Open();
+        var first = Path.Combine(directory, "UserData", "First.cfg");
+        var second = Path.Combine(directory, "UserData", "Second.cfg");
+        var category = MelonPreferences.CreateCategory("Moving");
+        category.CreateEntry("Value", 1);
+
+        category.SetFilePath(first);
+        category.SetFilePath(second);
+        MelonPreferences.Save();
+
+        Assert.False(File.Exists(first));
+        Assert.Contains("Value = 1", File.ReadAllText(second), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_relative_own_path_is_fixed_when_given()
+    {
+        Open();
+        var previous = Environment.CurrentDirectory;
+        var category = MelonPreferences.CreateCategory("Relative");
+        category.CreateEntry("Value", 1);
+        try
+        {
+            Environment.CurrentDirectory = directory;
+            category.SetFilePath("UserData/Relative.cfg");
+            Environment.CurrentDirectory = Path.GetTempPath();
+            MelonPreferences.Save();
+        }
+        finally
+        {
+            Environment.CurrentDirectory = previous;
+        }
+
+        Assert.True(File.Exists(Path.Combine(directory, "UserData", "Relative.cfg")));
+    }
+
+    [Fact]
+    public void SetFilePath_to_the_default_file_keeps_the_category_there()
+    {
+        Open("[Other]\n\"Kept\" = 1\n[Back]\n\"Value\" = 4\n");
+        var category = MelonPreferences.CreateCategory("Back");
+        var value = category.CreateEntry("Value", 1);
+        var kept = MelonPreferences.CreateCategory("Other").CreateEntry("Kept", 0);
+
+        category.SetFilePath(DefaultFile);
+        value.Value = 5;
+        kept.Value = 2;
+        MelonPreferences.Save();
+
+        var saved = File.ReadAllText(DefaultFile);
+        Assert.Contains("Value = 5", saved, StringComparison.Ordinal);
+        Assert.Contains("Kept = 2", saved, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void An_old_identifier_s_value_moves_to_the_new_key()
+    {
+        Open("[Renamed]\n\"Old\" = 4\n");
+        var entry = MelonPreferences.CreateCategory("Renamed").CreateEntry("New", 1, oldIdentifier: "Old");
+
+        MelonPreferences.Save();
+
+        var saved = File.ReadAllText(DefaultFile);
+        Assert.Equal(4, entry.Value);
+        Assert.Contains("New = 4", saved, StringComparison.Ordinal);
+        Assert.DoesNotContain("Old", saved, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_handler_subscribed_twice_runs_once()
+    {
+        Open();
+        var entry = MelonPreferences.CreateCategory("Weather").CreateEntry("Fog", 0);
+        var calls = 0;
+        LemonAction<int, int> handler = (_, _) => calls++;
+        entry.OnEntryValueChanged.Subscribe(handler);
+        entry.OnEntryValueChanged.Subscribe(handler);
+
+        entry.Value = 1;
+
+        Assert.Equal(1, calls);
+    }
+
+    [Fact]
+    public void A_file_that_cannot_be_read_on_LoadFromFile_is_not_written_afterwards()
+    {
+        Open("[Elevation]\n\"Scale\" = 7\n");
+        var category = MelonPreferences.CreateCategory("Elevation");
+        category.CreateEntry("Scale", 1);
+        const string Broken = "[Elevation\n";
+        File.WriteAllText(DefaultFile, Broken);
+
+        category.LoadFromFile(false);
+        category.SaveToFile(false);
+
+        Assert.Equal(Broken, File.ReadAllText(DefaultFile));
+    }
+
+    [Fact]
     public void A_file_value_of_the_wrong_type_keeps_the_default_and_says_so()
     {
         Open("[Elevation]\n\"Scale\" = \"tall\"\n");

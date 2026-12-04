@@ -12,15 +12,16 @@ internal sealed class PreferencesFile
 {
     private TomlDocument document = TomlDocument.CreateEmpty();
 
+    /// The path is made absolute when given: a mod's relative path must not depend on the current folder at quit.
     public PreferencesFile(string path)
     {
-        Path = path;
+        Path = string.IsNullOrEmpty(path) ? path : System.IO.Path.GetFullPath(path);
     }
 
     public string Path { get; }
 
-    /// Set when the file could not be read: it is then never written, so a file the bridge does not
-    /// understand is not overwritten with defaults.
+    /// Set when the file could not be read or written: it is then never written, so a file the bridge does
+    /// not understand is not replaced by defaults.
     public bool WasError { get; set; }
 
     public void Load()
@@ -30,14 +31,30 @@ internal sealed class PreferencesFile
         document = TomlParser.ParseFile(Path);
     }
 
-    public void Save()
+    /// Writes through a temporary file swapped in at the end, so a game killed mid-write leaves the old
+    /// file whole. True when the file was written.
+    public bool Save()
     {
         if (WasError)
-            return;
-        var directory = System.IO.Path.GetDirectoryName(Path);
-        if (!string.IsNullOrEmpty(directory))
-            Directory.CreateDirectory(directory);
-        File.WriteAllText(Path, document.SerializedValue);
+            return false;
+        var temporary = Path + ".tmp";
+        try
+        {
+            var directory = System.IO.Path.GetDirectoryName(Path);
+            if (!string.IsNullOrEmpty(directory))
+                Directory.CreateDirectory(directory);
+            File.WriteAllText(temporary, document.SerializedValue);
+            File.Move(temporary, Path, overwrite: true);
+            return true;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            WasError = true;
+            MelonLogger.ReportFailure($"Preferences could not be written to {Path}, it will not be written again this session: {error.Message}");
+            if (File.Exists(temporary))
+                File.Delete(temporary);
+            return false;
+        }
     }
 
     public TomlValue? Get(string category, string key)
@@ -76,5 +93,22 @@ internal sealed class PreferencesFile
         }
     }
 
-    private static string QuoteKey(string key) => key.Contains('"', System.StringComparison.Ordinal) ? $"'{key}'" : $"\"{key}\"";
+    /// Removes an entry's key, as MelonLoader's rename does when an entry takes an old identifier's value.
+    public void Remove(string category, string key)
+    {
+        if (!document.ContainsKey(category))
+            return;
+        try
+        {
+            var entries = document.GetSubTable(category).Entries;
+            entries.Remove(key);
+            entries.Remove(QuoteKey(key));
+        }
+        catch (TomlTypeMismatchException)
+        {
+            // The category's name holds a value, not a table: no key to remove.
+        }
+    }
+
+    private static string QuoteKey(string key) => key.Contains('"', StringComparison.Ordinal) ? $"'{key}'" : $"\"{key}\"";
 }
