@@ -33,10 +33,4 @@ namespace UnityEngine.SceneManagement
 
         public string name => throw new NotSupportedException(UnityEngine.StubMessage.Text);
     }
-
-    public enum LoadSceneMode
-    {
-        Single = 0,
-        Additive = 1,
-    }
 }

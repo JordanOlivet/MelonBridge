@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using BepInEx;
@@ -31,17 +32,34 @@ public sealed class Plugin : BasePlugin
             return;
         }
         var interop = Path.Combine(Paths.BepInExRootPath, "interop");
-        var loader = new ModLoader(new InteropDirectoryCatalog(interop), Resolver(interop, modsDirectory), log, game);
-        var files = Directory.GetFiles(modsDirectory, "*.dll")
-            .OrderBy(path => Path.GetFileName(path), StringComparer.Ordinal)
-            .Select(path => new ModFile(Path.GetFileName(path), File.ReadAllBytes(path)));
         Log.LogInfo($"Loading MelonLoader mods from {modsDirectory} for {game.Developer}/{game.Name}");
-        var dispatcher = new MelonDispatcher(loader.Load(files), log);
+        IReadOnlyList<MelonLoader.MelonMod> melons;
+        using (var resolver = Resolver(interop, modsDirectory))
+            melons = new ModLoader(new InteropDirectoryCatalog(interop), resolver, log, game).Load(ReadMods(modsDirectory));
+        var dispatcher = new MelonDispatcher(melons, log);
 
         UnityCallbacks.Dispatcher = dispatcher;
         dispatcher.Initialize();
-        SceneCallbacks.Apply(new Harmony(Id), Log);
+        // The component first: a scene hook that fails must not cost the per-frame callbacks.
         IL2CPPChainloader.AddUnityComponent(typeof(UnityCallbacks));
+        SceneCallbacks.Apply(new Harmony(Id), Log);
+    }
+
+    private List<ModFile> ReadMods(string modsDirectory)
+    {
+        var files = new List<ModFile>();
+        foreach (var path in Directory.GetFiles(modsDirectory, "*.dll").OrderBy(path => Path.GetFileName(path), StringComparer.Ordinal))
+        {
+            try
+            {
+                files.Add(new ModFile(Path.GetFileName(path), File.ReadAllBytes(path)));
+            }
+            catch (IOException error)
+            {
+                Log.LogError($"{Path.GetFileName(path)}: cannot be read, skipped: {error.Message}");
+            }
+        }
+        return files;
     }
 
     private static DefaultAssemblyResolver Resolver(string interop, string modsDirectory)
