@@ -31,7 +31,10 @@ public sealed class HarmonyAutoPatch
     {
         var assembly = melon.GetType().Assembly;
         if (assembly.GetCustomAttribute<HarmonyDontPatchAllAttribute>() != null)
+        {
+            log.LogInfo($"{melon.Info.Name}: not patched automatically ([HarmonyDontPatchAll])");
             return;
+        }
         var patched = 0;
         foreach (var type in LoadableTypes(assembly))
         {
@@ -46,8 +49,7 @@ public sealed class HarmonyAutoPatch
                 melon.LoggerInstance.Error($"Failed to HarmonyInit PatchAll: {type.FullName}: {error}");
             }
         }
-        if (patched > 0)
-            log.LogInfo($"{melon.Info.Name}: Harmony patched {patched} method(s)");
+        log.LogInfo($"{melon.Info.Name}: Harmony patched {patched} method(s)");
     }
 
     /// The types that load, as MelonLoader's GetValidTypes: a type whose dependency is missing is skipped.

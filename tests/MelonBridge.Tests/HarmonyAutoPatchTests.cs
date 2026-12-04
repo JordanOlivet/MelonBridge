@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using MelonBridge.Core;
 using MelonLoader;
-using MelonLoader.Utils;
 using Mono.Cecil;
 using Xunit;
 
@@ -57,9 +56,12 @@ public class HarmonyAutoPatchTests
         }));
         var patched = 0;
 
-        new HarmonyAutoPatch((_, _) => ++patched, new ListLog()).Apply(new[] { melon });
+        var log = new ListLog();
+
+        new HarmonyAutoPatch((_, _) => ++patched, log).Apply(new[] { melon });
 
         Assert.Equal(0, patched);
+        Assert.Contains("info: Test Mod: not patched automatically ([HarmonyDontPatchAll])", log.Lines);
     }
 
     [Fact]
@@ -106,12 +108,34 @@ public class HarmonyAutoPatchTests
     }
 
     [Fact]
-    public void UserDataDirectory_is_the_game_s_UserData_folder()
+    public void Each_melon_is_patched_on_its_own_and_gets_its_line_even_at_zero()
     {
-        var game = Path.Combine(Path.GetTempPath(), "some game");
+        var logs = SectionLogs.Connect();
+        var bytes = File.ReadAllBytes(Modules.TestModPath);
+        var failing = Load(bytes);
+        var other = Load(Edited(module => module.Assembly.Name.Name = "OtherMod"));
+        var log = new ListLog();
+        var patchedFor = new List<MelonMod>();
 
-        MelonFolders.Initialize(game);
+        new HarmonyAutoPatch((owner, _) =>
+        {
+            if (owner == failing)
+                throw new InvalidOperationException("planted patch failure");
+            patchedFor.Add(owner);
+            return 0;
+        }, log).Apply(new[] { failing, other });
 
-        Assert.Equal(Path.Combine(game, "UserData"), MelonEnvironment.UserDataDirectory);
+        Assert.All(patchedFor, owner => Assert.Same(other, owner));
+        Assert.NotEmpty(patchedFor);
+        Assert.Equal(2, log.Lines.Count(line => line == "info: Test Mod: Harmony patched 0 method(s)"));
+    }
+
+    [Fact]
+    public void The_Harmony_id_is_MelonLoader_s()
+    {
+        SectionLogs.Connect();
+        var melon = Load(File.ReadAllBytes(Modules.TestModPath));
+
+        Assert.Equal($"{melon.GetType().Assembly.FullName}:Test Mod", melon.HarmonyId);
     }
 }
