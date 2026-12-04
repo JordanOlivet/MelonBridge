@@ -214,6 +214,22 @@ public sealed class MelonPreferencesTests : IDisposable
     }
 
     [Fact]
+    public void Save_logs_each_file_it_wrote()
+    {
+        Open();
+        var own = Path.Combine(directory, "UserData", "Own.cfg");
+        var own_category = MelonPreferences.CreateCategory("Own");
+        own_category.SetFilePath(own);
+        own_category.CreateEntry("Kept", 1);
+        MelonPreferences.CreateCategory("Elevation").CreateEntry("Scale", 1);
+
+        MelonPreferences.Save();
+
+        Assert.Contains(logs.Lines, line => line.Contains($"MelonPreferences Saved to {DefaultFile}", StringComparison.Ordinal));
+        Assert.Contains(logs.Lines, line => line.Contains($"MelonPreferences Saved to {own}", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void A_file_no_category_uses_any_more_is_not_written()
     {
         Open();
