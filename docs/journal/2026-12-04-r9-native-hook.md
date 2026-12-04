@@ -19,12 +19,12 @@
 - `src/MelonLoader/NativeUtils/NativeHook.cs`: `NativeHook<T>`, the internal backend interface.
 - `src/MelonBridge.Core/NativeHookBackend.cs`: connects a backend.
 - `src/MelonBridge/Dobby.cs`: loads `BepInEx/core/dobby.dll`, calls `DobbyHook` by function pointer; the plugin connects it before the mods load (unsafe code allowed in the plugin).
-- Tests: `NativeHookTests` (3).
+- Tests: `NativeHookTests` (4).
 - ADR-011; CLAUDE.md.
 
 ## Verified
 
-- Tests: `uv run tools/check.py` → `Réussi! - échec : 0, réussite : 71`, `check: 8 steps passed`.
+- Tests: `uv run tools/check.py` → `Réussi! - échec : 0, réussite : 72`, `check: 8 steps passed`.
 - Each new test seen failing by a planted bug, one at a time: a second `Attach` hooking again, a refused attach marked hooked, a zero target accepted, target and detour swapped.
 - Offline, the loader's check on the 13 mods: none misses a MelonLoader member.
 - In the game (BepInEx alone, MelonLoader off, the user's `UserData` backed up), `BepInEx/LogOutput.log`:
@@ -33,6 +33,10 @@
   - `Gunther's Performance Plus: Harmony patched 34 method(s)`, then `[Info   :Gunther's_Performance_Plus] Installed shared Fusion reliable dispatcher hook (F1Z.OTH.ReliableHub.2).` (its native hook, through `NativeHook`), then its shop lines (`Engine: highest original Engine_stage_3 …`).
   - No error from a mod; the game ran to the main menu and quit cleanly.
 - The user's `UserData` restored after the run (`MelonPreferences.cfg` against its SHA-256, `ModConfigurator.cfg` removed, `Loader.cfg` unchanged); the plugin removed.
+
+## Review
+
+The review before the pull request found no defect; the signatures and Dobby's return convention (`RS_SUCCESS` = 0) were checked. Fixed: the comment on the kept trampolines; ADR-011 now states the step of MelonLoader the bridge skips (`SanityCheckDetour`) and why neither mod needs it; Dobby's two failures (not loaded, no export) have their own messages with the load error, and `Load` returns nothing nobody read; the inventory's stale "not in the roadmap"; a test that a refused attach is tried again (seen failing by keeping the refused hook from retrying). Left: the trampolines' keep-alive list has no test (a garbage collector test would prove little); the game run shows GunthersPlus's hook working.
 
 ## Not verified
 

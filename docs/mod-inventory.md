@@ -57,7 +57,7 @@ Members with their signature, and how many of the 13 mods call them. A missing m
 - `MelonBase.HarmonyInstance` (2) -> `HarmonyLib.Harmony`.
 - `HarmonyInstance` is created at registration with the id `"{assembly full name}:{Info.Name}"`. Automatic patching: MelonLoader 0.7.3's `MelonBase.HarmonyInit` patches every class of the mod's assembly, as `Harmony.PatchAll(Assembly)` does, unless the assembly carries `[HarmonyDontPatchAll]` (1). ModConfigurator, GunthersPlus, QuickShift and UpgradeRefund declare `[HarmonyPatch]` classes and never call `PatchAll`: they depend on it.
 - `MelonLoader.Utils.MelonEnvironment.UserDataDirectory` (7): `static string`.
-- `MelonLoader.NativeUtils.NativeHook<T>` (2: DynamicWeather, GunthersPlus): `NativeHook(IntPtr target, IntPtr detour)`, `Attach()`, `IsHooked`, `Trampoline` (1), `TrampolineHandle`. Not in the roadmap yet.
+- `MelonLoader.NativeUtils.NativeHook<T>` (2: DynamicWeather, GunthersPlus): `NativeHook(IntPtr target, IntPtr detour)`, `Attach()`, `IsHooked`, `Trampoline` (1), `TrampolineHandle`. R-9, ADR-011.
 
 ### Provided by BepInEx already
 
