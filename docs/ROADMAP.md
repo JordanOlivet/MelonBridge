@@ -13,7 +13,7 @@ The one ordered list of the planned work; the rule is in the common process rule
   - [x] R-4.3 `MelonLoader` assembly: base types, attributes, lifecycle callbacks
   - [x] R-4.4 Loader: find, rewrite, check, load, filter, create, dispatch
   - [x] R-4.5 Plugin: Unity and scene callbacks, quit; a test mod in the game
-- [ ] R-5 `MelonLogger` and `LoggerInstance` on BepInEx's log, with the logger's callback handlers
+- [~] R-5 `MelonLogger` and `LoggerInstance` on BepInEx's log, with the logger's callback handlers
 - [ ] R-6 `MelonPreferences`, with `OnEntryValueChanged` (`MelonEvent`)
 - [ ] R-7 Harmony instance and automatic patching of each mod (`HarmonyDontPatchAll`), `MelonEnvironment`
 - [ ] R-9 `NativeHook<T>` on BepInEx's native detours
