@@ -7,7 +7,12 @@ The one ordered list of the planned work; the rule is in the common process rule
 - [x] R-1 Repository bootstrap: docs, check, CI, plugin skeleton
 - [x] R-2 Inventory of the wanted MelonLoader mods and the MelonLoader API each one calls
 - [x] R-3 Spike: run a mod built against MelonLoader's interop (`Il2Cpp` prefixes) on BepInEx's interop, and decide how (ADR)
-- [ ] R-4 Loader: find the mods in a folder, read `MelonInfo` and `MelonGame`, create them, run their lifecycle callbacks; the interop name rewriter (ADR-005); `MelonBase.Info`, `RegisteredMelons`
+- [~] R-4 Loader: find the mods in a folder, read `MelonInfo` and `MelonGame`, create them, run their lifecycle callbacks; the interop name rewriter (ADR-005); `MelonBase.Info`, `RegisteredMelons`
+  - [ ] R-4.1 xUnit test project, `dotnet test` in the check
+  - [ ] R-4.2 Interop name rewriter in `MelonBridge.Core`
+  - [ ] R-4.3 `MelonLoader` assembly: base types, attributes, lifecycle callbacks
+  - [ ] R-4.4 Loader: find, rewrite, check, load, filter, create, dispatch
+  - [ ] R-4.5 Plugin: Unity and scene callbacks, quit; a test mod in the game
 - [ ] R-5 `MelonLogger` and `LoggerInstance` on BepInEx's log, with the logger's callback handlers
 - [ ] R-6 `MelonPreferences`, with `OnEntryValueChanged` (`MelonEvent`)
 - [ ] R-7 Harmony instance and automatic patching of each mod (`HarmonyDontPatchAll`), `MelonEnvironment`
