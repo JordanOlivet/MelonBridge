@@ -20,19 +20,31 @@
 - `src/MelonLoader`: `MelonPreferences`, `MelonPreferences_Category`, `MelonPreferences_Entry` and `<T>`, `MelonEventBase<T>`, `MelonEvent<T1, T2>`, `LemonAction<T1, T2>`, `Preferences/ValueValidator`, `IValueRange`, `ValueRange<T>`, `Preferences/PreferencesFile`; `MelonLogger.ReportFailure` for the bridge's own failures.
 - `src/MelonBridge.Core`: `Preferences.Open` and `Save`.
 - `src/MelonBridge`: opens `<game>/UserData/MelonPreferences.cfg` before loading the mods, saves at quit after the mods' `OnDeinitializeMelon`; finds `SceneManager` by its assembly-qualified name.
-- Tests: `MelonPreferencesTests` (10).
+- Tests: `MelonPreferencesTests` (18).
 - ADR-009; CLAUDE.md.
 
 ## Verified
 
-- Tests: `uv run tools/check.py` → `Réussi! - échec : 0, réussite : 53`, `check: 8 steps passed`.
+- Tests: `uv run tools/check.py` → `Réussi! - échec : 0, réussite : 61`, `check: 8 steps passed`.
 - Each new test seen failing by a planted bug, one at a time: no file value on creation, no validator in the setter, the event raised without a change, a once-subscription kept, priorities ignored, subscribers not isolated, no description comment, `DontSaveDefault` ignored, a broken file overwritten, a wrong-typed value not caught, `SetFilePath` not loading, `LoadFromFile` not refreshing, `CreateCategory` not finding the existing one, a duplicate entry allowed, `ResetToDefault` doing nothing, a dotted category's failure not caught.
 - In the game (BepInEx alone, MelonLoader off, the user's `UserData` backed up), `BepInEx/LogOutput.log`:
   - `Preferences read from …\UserData\MelonPreferences.cfg`, then `5 mod(s) loaded`: Elevation, ModConfigurator, OTHImprovedEngineSounds, QuickShift, UpgradeRefund.
   - `[Info   : Elevation] Elevation loaded`; `[Info   :ModConfigurator] MelonPreferences Loaded from UserData/ModConfigurator.cfg`; `[Info   :ModConfigurator] ModConfigurator 0.9.0 loaded - Settings > Mods, mod bindings in Settings > Controls`; `[Info   :QuickShift] Loaded. ShiftTime=0,05s, NeutralGear=True`; `[Info   :Improved_Engine_Sounds] Engine event found (23 car types).` (through the renamed FMOD interop).
   - At quit, `UserData/MelonPreferences.cfg` kept its `[OverTheHillUnlimited]` section byte for byte and gained `[ImprovedEngineSounds]`, `[Elevation]` (with its comments) and `[QuickShift]`; `UserData/ModConfigurator.cfg` was created.
   - A second run after the `SceneManager` fix: no `GetTypesFromAssembly` warning, both scene hooks, the same five mods.
+- A third run after the review's fixes: `Preferences read from …`, `5 mod(s) loaded`, `MelonPreferences Loaded from C:\…\UserData\ModConfigurator.cfg` (the relative path now made absolute); at quit `MelonPreferences.cfg` written whole (2527 bytes, four sections) and no `.tmp` left.
 - After each run the user's `UserData` was restored: `MelonPreferences.cfg` checked against its SHA-256 from before, `ModConfigurator.cfg` removed, `Loader.cfg` unchanged; the plugin removed from the game.
+
+## Review
+
+The review before the pull request (deep: the user's settings file) found no path that writes wrong data, and checked binary compatibility and MelonLoader's behavior against the real `MelonLoader.dll`. Fixed, with tests first (seen failing on the code before the fix, or by a planted bug):
+
+- One failure stopped the whole save: a null value made Tomlet throw and no file was written; a file that could not be written (read-only) stopped the others and reached the mod through `SaveToFile`. Now a null value is left out (as in MelonLoader), each entry and each file is written on its own, and a file that cannot be written is reported and not tried again.
+- `File.WriteAllText` truncates then writes: a game killed during the quit save could leave a file that reads back without its last sections. The file is now written to a temporary file and swapped in.
+- A file no category used any more was still written at quit; a category's own relative path depended on the current folder at quit; one handler subscribed twice ran twice; an old identifier's key stayed beside the new one; "Preferences read from" and "MelonPreferences Saved to" were logged when the read or the write had failed. All fixed.
+- Two first plants left their tests green: the test of `SetFilePath` to the default file did not show two documents for one path, and the read-only test called `SaveToFile(false)`, which prints nothing. Both tests were tightened, then seen failing.
+- Not seen failing: the per-entry guard for a value Tomlet cannot write: the one type found that Tomlet rejects (`IntPtr`) overflows the stack and ends the process, under MelonLoader as well; no mod uses it. The temporary-file swap has no unit test; the game run shows the file written whole and no temporary file left.
+- The reviewer decompiled the mods and MelonLoader's preference types into the scratchpad to compare behavior; those files were deleted, nothing reached the repository (ADR-001).
 
 ## Not verified
 
