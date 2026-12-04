@@ -15,7 +15,7 @@ The one ordered list of the planned work; the rule is in the common process rule
   - [x] R-4.5 Plugin: Unity and scene callbacks, quit; a test mod in the game
 - [x] R-5 `MelonLogger` and `LoggerInstance` on BepInEx's log, with the logger's callback handlers
 - [x] R-6 `MelonPreferences`, with `OnEntryValueChanged` (`MelonEvent`)
-- [~] R-7 Harmony instance and automatic patching of each mod (`HarmonyDontPatchAll`), `MelonEnvironment`
+- [x] R-7 Harmony instance and automatic patching of each mod (`HarmonyDontPatchAll`), `MelonEnvironment`
 - [ ] R-9 `NativeHook<T>` on BepInEx's native detours
 - [ ] R-8 The 13 mods of `docs/mod-inventory.md` run in Over the Hill
 

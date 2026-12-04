@@ -14,7 +14,8 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | [003](003-check-and-static-analysis.md) | The check: one Python script, .NET analyzers as errors, ruff | 2026-12-04 | active |
 | [004](004-mod-metadata-reading.md) | Read the mods' metadata with dnfile, test the tools with pytest | 2026-12-04 | active |
 | [005](005-rewrite-interop-names-on-load.md) | Rewrite MelonLoader's interop names to BepInEx's when loading a mod | 2026-12-04 | active |
-| [006](006-assemblies-and-loading.md) | Three assemblies, and how mods are loaded and called | 2026-12-04 | active |
+| [006](006-assemblies-and-loading.md) | Three assemblies, and how mods are loaded and called | 2026-12-04 | active, amended by 010 |
 | [007](007-unity-compile-time-stubs.md) | Compile the plugin against our own stub of the Unity members it uses | 2026-12-04 | active |
 | [008](008-melonlogger-on-bepinex-log.md) | MelonLogger writes to BepInEx's log, one source per section | 2026-12-04 | active |
 | [009](009-melonpreferences-with-tomlet.md) | MelonPreferences in MelonLoader's file, with MelonLoader's TOML library | 2026-12-04 | active |
+| [010](010-harmony-instance-and-automatic-patching.md) | One Harmony instance per melon, and MelonLoader's automatic patching | 2026-12-04 | active |
