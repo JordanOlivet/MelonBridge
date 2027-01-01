@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-MelonBridge, a BepInEx 6 IL2CPP plugin that runs MelonLoader mods without MelonLoader: it provides the MelonLoader API the mods call, on top of BepInEx, and loads the mods itself (ADR-001). C# on `net6.0` (the runtime BepInEx hosts), built with the .NET 10 SDK, against `BepInEx.Unity.IL2CPP` 6.0.0-be.788 (ADR-002). First target game: Over the Hill. License: MIT.
+MelonBridge, a BepInEx 6 IL2CPP plugin that runs MelonLoader mods without MelonLoader: it provides the MelonLoader API the mods call, on top of BepInEx, and loads the mods itself (ADR-001). C# on `net6.0` (the runtime BepInEx hosts), built with the .NET 10 SDK or a later one (ADR-012), against `BepInEx.Unity.IL2CPP` 6.0.0-be.788 (ADR-002). First target game: Over the Hill. License: MIT.
 
 Read first, in order: `docs/STATUS.md`, `docs/ROADMAP.md`, `docs/adr/README.md`, `docs/mod-inventory.md`, the plan of the subject in progress (`docs/plans/`). Talk to the user in French; code, comments and docs in English.
 
@@ -60,5 +60,5 @@ Three assemblies (ADR-006):
 - MelonLoader and BepInEx name the interop assemblies differently (`Il2CppFMODUnity` against `FMODUnity`, `Il2Cpp.X` against `X`): the loader rewrites each mod's references when it loads it (ADR-005).
 - An end-to-end run with mods that load writes the user's `<game>/UserData/MelonPreferences.cfg` at quit, and ModConfigurator creates `UserData/ModConfigurator.cfg`: back `UserData` up before the run and restore it after, unless the user asked to keep the result.
 - A Unity member the plugin needs goes into `stubs/UnityEngine.CoreModule` with the exact signature of `BepInEx/interop/UnityEngine.CoreModule.dll` (ADR-007); a mismatch shows only in the game, as a `MissingMethodException`.
-- HarmonyX 2.10.2 cannot be constructed on .NET 10, the tests' runtime: nothing a test runs may create a `Harmony`; Harmony's side is checked in the game.
+- HarmonyX 2.10.2 cannot be constructed on .NET 10, the tests' runtime (a later one when .NET 10 is not installed): nothing a test runs may create a `Harmony`; Harmony's side is checked in the game.
 - The tests' registration lists and the logger's sink and events are static (`MelonMod.RegisteredMelons`, `MelonLogger`): the test assembly runs without parallelization, and a test that subscribes to a logger event unsubscribes in a `finally`.
