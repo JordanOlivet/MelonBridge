@@ -5,6 +5,7 @@ The one ordered list of the planned work; the rule is in the common process rule
 ## Not scheduled
 
 - [ ] R-12 OverTheHillUnlimited runs in Over the Hill, at its next update (disabled by the user: it crashed the game in some cases)
+- [ ] R-13 The mods' native hooks on the game's native Linux version: BepInEx ships `libdobby.so` there, where `dobby.dll` is loaded by name
 
 ## Dropped
 
