@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <!-- C# and analyzer versions are fixed, so every SDK from .NET 10 on accepts the same code (ADR-012). -->
+    <!-- Fixed, as AnalysisLevel is: the SDK in use, .NET 10 or later, must not choose them (ADR-012). -->
     <LangVersion>14.0</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
