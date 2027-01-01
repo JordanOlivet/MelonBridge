@@ -9,12 +9,15 @@ namespace MelonBridge;
 /// Dobby, the native hooking library MelonLoader uses, from the copy BepInEx ships in BepInEx/core (ADR-011).
 internal static unsafe class Dobby
 {
+    // BepInEx names its copy after the platform it is packaged for.
+    private static readonly string FileName = OperatingSystem.IsWindows() ? "dobby.dll" : "libdobby.so";
+
     private static delegate* unmanaged[Cdecl]<IntPtr, IntPtr, IntPtr*, int> hook;
 
     /// When the library or its export is missing, NativeHook refuses to attach, with a log line each time.
     public static void Load(ManualLogSource log)
     {
-        var path = Path.Combine(Paths.BepInExAssemblyDirectory, "dobby.dll");
+        var path = Path.Combine(Paths.BepInExAssemblyDirectory, FileName);
         IntPtr library;
         try
         {
