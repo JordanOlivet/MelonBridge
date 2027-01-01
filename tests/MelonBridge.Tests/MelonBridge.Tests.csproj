@@ -1,8 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <!-- net10.0: the runtime the SDK and CI have; the libraries under test target net6.0. -->
+    <!-- net10.0: the runtime CI has; the libraries under test target net6.0. A later SDK alone brings only its own runtime: the tests then run on it. -->
     <TargetFramework>net10.0</TargetFramework>
+    <RollForward>Major</RollForward>
     <IsPackable>false</IsPackable>
     <!-- Test names are sentences with underscores; expected values are inline arrays, built once per test. -->
     <NoWarn>$(NoWarn);CA1707;CA1861</NoWarn>
