@@ -23,7 +23,8 @@ internal static unsafe class Dobby
         {
             library = NativeLibrary.Load(path);
         }
-        catch (DllNotFoundException error)
+        // BadImageFormatException: a library of another architecture. Uncaught, it would cost every mod, not only the hooks.
+        catch (Exception error) when (error is DllNotFoundException or BadImageFormatException)
         {
             log.LogError($"Dobby could not be loaded from {path}, the mods' native hooks cannot be attached: {error.Message}");
             return;
