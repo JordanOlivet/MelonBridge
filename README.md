@@ -2,7 +2,7 @@
 
 A BepInEx 6 (IL2CPP) plugin that runs MelonLoader mods without MelonLoader. It provides the MelonLoader API that the mods call, implemented on top of BepInEx, so one loader runs both kinds of mods.
 
-Status: early. In Over the Hill on Windows, the 12 MelonLoader mods it was tried with load and work in play. On the game's native Linux version, one mod was tried: it loads and its native hook installs; driving was not tested. See `docs/STATUS.md` and `docs/ROADMAP.md`.
+Status: early. In Over the Hill on Windows, the 12 MelonLoader mods it was tried with load and ran in a play session; not every feature was tested, nor multiplayer. On the game's native Linux version, one mod was tried: it loads and its native hook installs; driving was not tested. See `docs/STATUS.md` and `docs/ROADMAP.md`.
 
 The MelonLoader API grows one mod at a time: only what a mod we run actually calls is implemented (ADR-001).
 
