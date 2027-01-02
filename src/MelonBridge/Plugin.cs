@@ -16,7 +16,7 @@ public sealed class Plugin : BasePlugin
 {
     public const string Id = "melonbridge";
     public const string Name = "MelonBridge";
-    public const string Version = "0.1.0";
+    public const string Version = "0.1.1";
 
     // The folder MelonLoader reads its mods from and its preferences file, so the user's mods and
     // settings stay where they are.

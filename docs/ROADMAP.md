@@ -5,13 +5,16 @@ The one ordered list of the planned work; the rule is in the common process rule
 ## Not scheduled
 
 - [ ] R-12 OverTheHillUnlimited runs in Over the Hill, at its next update (disabled by the user: it crashed the game in some cases)
-- [x] R-13 The mods' native hooks on the game's native Linux version: BepInEx ships `libdobby.so` there, where `dobby.dll` was loaded by name. Proven in the game on a Steam Deck (journal `2027-01-01-r13-linux-native-hooks.md`)
-- [x] R-14 The build and the check run with any installed .NET SDK that can build the project, not only the .NET 10 one `global.json` asks for
-- [x] R-15 A Dobby of another architecture no longer stops the mods from loading: only the native hooks are refused (PR #11)
 
 ## Dropped
 
 ## Released
+
+## v0.1.1 (2027-01-02, tag v0.1.1)
+
+- [x] R-13 The mods' native hooks on the game's native Linux version: BepInEx ships `libdobby.so` there, where `dobby.dll` was loaded by name. Proven in the game on a Steam Deck (journal `2027-01-01-r13-linux-native-hooks.md`)
+- [x] R-14 The build and the check run with any installed .NET SDK that can build the project, not only the .NET 10 one `global.json` asks for
+- [x] R-15 A Dobby of another architecture no longer stops the mods from loading: only the native hooks are refused (PR #11)
 
 ## v0.1.0 (2026-12-04, tag v0.1.0)
 
