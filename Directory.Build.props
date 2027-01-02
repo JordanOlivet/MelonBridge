@@ -10,5 +10,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <!-- net6.0 is out of support, but it is the runtime BepInEx 6 IL2CPP hosts (ADR-002). -->
     <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <!-- A released DLL names its .pdb: without this, by a path of the machine that built it. -->
+    <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
   </PropertyGroup>
 </Project>
