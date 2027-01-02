@@ -16,6 +16,13 @@ A console harness, not kept in the repository, compiles `src/MelonBridge/Dobby.c
 
 No automated test: the tests never load BepInEx, and Dobby is not in the repository (ADR-002).
 
+In the game, on 2027-01-02, by the oth-mods session, with `main` at `be259cf` and BepInEx be.794 (the plugin is compiled against be.788):
+
+- Steam Deck, SteamOS, the game's native Linux version, Dynamic Weather 0.15.1 as the only MelonLoader mod (its `BepInEx/LogOutput.log` read here): `Native hooks through …/BepInEx/core/libdobby.so`, `1 mod(s) loaded`, then `[Dynamic_Weather] Weather network: hook installed (shared with other mods)`, no error line. The game stayed up more than 40 s after the hook and quit on command.
+- Windows, the user's game folder (as reported, log not read here): `7 mod(s) loaded`, the same hook line, that session's play script passed.
+
 ## Not verified
 
-- The mods' native hooks in the game on Linux: the game was not run there. The targets come from the mods, which were written against the Windows version.
+- Driving on the Deck: the script stayed in the lobby state, its capture was black; the evidence is the log alone.
+- What the hook does in multiplayer on Linux, and GunthersPlus's hook there.
+- Steam's crash handler uploaded one "assert" dump as the Deck's game quit: its cause was not looked for, nor whether it happens without MelonBridge.
