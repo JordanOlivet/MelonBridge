@@ -23,6 +23,6 @@ In the game, on 2027-01-02, by the oth-mods session, with `main` at `be259cf` an
 
 ## Not verified
 
-- Driving on the Deck: the script stayed in the lobby state, its capture was black; the evidence is the log alone.
-- What the hook does in multiplayer on Linux, and GunthersPlus's hook there.
-- Steam's crash handler uploaded one "assert" dump as the Deck's game quit: its cause was not looked for, nor whether it happens without MelonBridge.
+- What the hook does in multiplayer on Linux.
+
+The drive, GunthersPlus and the "assert" dump at the game's quit, open after these runs, are settled in `2027-01-02-v0.1.1.md`.
