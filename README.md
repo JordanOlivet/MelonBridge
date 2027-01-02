@@ -16,7 +16,7 @@ Multiplayer has not been verified on any of them.
 
 ## Install
 
-**The easy way, for the Windows version of Over the Hill**: [OTH Launcher](https://github.com/JordanOlivet/oth-launcher) finds the game, then installs and updates BepInEx and MelonBridge for you. Tick MelonBridge in its list: it is off by default. Then do steps 3 and 4 below. It does not offer MelonBridge for the native Linux version: follow all the steps there.
+**The easy way, for Over the Hill**: [OTH Launcher](https://github.com/JordanOlivet/oth-launcher) finds the game, then installs and updates BepInEx and MelonBridge for you. Tick MelonBridge in its list: it is off by default. Then do steps 3 and 4 below. On Linux, also copy the launch option it shows into the game's properties in Steam: without it, the mods do not load.
 
 By hand, with the game closed:
 
@@ -31,6 +31,8 @@ By hand, with the game closed:
    ```
 
 The first start takes a few minutes, while BepInEx prepares the game. `BepInEx/LogOutput.log` then shows `MelonBridge <version> loaded`, a line per mod and `N mod(s) loaded`.
+
+On native Linux, the game sometimes crashes while it starts, with or without MelonBridge: start it again. The cause is in BepInEx's hook library, and a [fix](https://github.com/BepInEx/Dobby/pull/18) is proposed there.
 
 ## Build
 
