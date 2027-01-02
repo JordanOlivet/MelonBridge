@@ -2,15 +2,42 @@
 
 A BepInEx 6 (IL2CPP) plugin that runs MelonLoader mods without MelonLoader. It provides the MelonLoader API that the mods call, implemented on top of BepInEx, so one loader runs both kinds of mods.
 
-Status: early. In Over the Hill on Windows, the 12 MelonLoader mods it was tried with load and ran in a play session; not every feature was tested, nor multiplayer. On the game's native Linux version, Dynamic Weather loads, its native hook installs and a short drive works; Gunther's Performance Plus crashes the game at its start. See `docs/STATUS.md` and `docs/ROADMAP.md`.
+Status: early. The MelonLoader API grows one mod at a time: only what a mod we run actually calls is implemented (ADR-001). See `docs/STATUS.md` and `docs/ROADMAP.md`.
 
-The MelonLoader API grows one mod at a time: only what a mod we run actually calls is implemented (ADR-001).
+What was tried, in Over the Hill:
+
+| Game version | State |
+|--------------|-------|
+| Windows | 12 MelonLoader mods load and ran in a play session; not every feature was tested |
+| Native Linux (Steam Deck) | Dynamic Weather loads, its native hook installs and a short drive works. Gunther's Performance Plus crashes the game at its start. The other mods were not tried |
+| Windows version through Proton | not tried |
+
+Multiplayer has not been verified on any of them.
+
+## Install
+
+**The easy way, for the Windows version of Over the Hill**: [OTH Launcher](https://github.com/JordanOlivet/oth-launcher) finds the game, then installs and updates BepInEx and MelonBridge for you. Tick MelonBridge in its list: it is off by default. Then do steps 3 and 4 below. It does not offer MelonBridge for the native Linux version: follow all the steps there.
+
+By hand, with the game closed:
+
+1. Unzip [BepInEx 6 IL2CPP](https://builds.bepinex.dev/projects/bepinex_be) into the game folder, build 794: `BepInEx-Unity.IL2CPP-win-x64` for the Windows version, `BepInEx-Unity.IL2CPP-linux-x64` for the native Linux one. Build 788 works on Windows, but crashes the native Linux game at its start.
+2. Unzip `MelonBridge-<version>.zip` of the [latest release](https://github.com/JordanOlivet/MelonBridge/releases/latest) into the game folder. It puts its DLLs in `BepInEx/plugins/MelonBridge/`.
+3. Put the MelonLoader mods in `Mods/`, in the game folder.
+4. If MelonLoader is installed, turn it off: `disable = true` in `UserData/Loader.cfg`.
+5. On native Linux only, allow BepInEx's script to run (`chmod +x run_bepinex.sh` in the game folder), and set the game's launch option in Steam:
+
+   ```sh
+   ./run_bepinex.sh %command%
+   ```
+
+The first start takes a few minutes, while BepInEx prepares the game. `BepInEx/LogOutput.log` then shows `MelonBridge <version> loaded`, a line per mod and `N mod(s) loaded`.
 
 ## Build
 
-On Windows, run `build.bat` (a double-click works): it builds in Release and gathers in `output/` the four DLLs the game needs, `MelonBridge.dll`, `MelonBridge.Core.dll`, `MelonLoader.dll` and `Tomlet.dll`. Copy them to `BepInEx/plugins/MelonBridge/` in the game folder, put the MelonLoader mods in `Mods/`, and turn MelonLoader off (`disable = true` in `UserData/Loader.cfg`).
+It needs the .NET 10 SDK or a later one.
 
-Elsewhere, `dotnet build MelonBridge.slnx -c Release` builds the first three in `src/MelonBridge/bin/Release/net6.0/`; `Tomlet.dll` is in the NuGet cache, `samboy063.tomlet/6.2.0/lib/net6.0/`.
+- On Windows, run `build.bat` (a double-click works): it builds in Release and gathers in `output/` the four DLLs the game needs, `MelonBridge.dll`, `MelonBridge.Core.dll`, `MelonLoader.dll` and `Tomlet.dll`. Copy them to `BepInEx/plugins/MelonBridge/` in the game folder.
+- On Linux, `dotnet build MelonBridge.slnx -c Release` builds the first three in `src/MelonBridge/bin/Release/net6.0/`; `Tomlet.dll` is in the NuGet cache, `~/.nuget/packages/samboy063.tomlet/6.2.0/lib/net6.0/`.
 
 ## License
 
